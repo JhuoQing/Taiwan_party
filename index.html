@@ -218,10 +218,22 @@ button{-webkit-tap-highlight-color:transparent}
 .quiz-shell .q.refresh{animation:questionFade .23s ease-out both}
 @media(pointer:coarse){.opt:hover:not(.on){transform:none}}
 @media(prefers-reduced-motion:reduce){.quiz-shell .q.refresh{animation:none!important}}
+
+/* V4.1 — persistent image preview and explicit native sharing */
+.share-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.share-actions .btn{min-width:0;width:100%;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;line-height:1.5;touch-action:manipulation}
+.share-actions .primary{grid-column:1/-1}
+.share-actions [aria-disabled="true"]{opacity:.5;pointer-events:none}
+.export-preview{margin-top:16px}
+.export-preview img{display:block;width:min(100%,420px);height:auto;margin:12px auto;border:1px solid var(--line);border-radius:18px;-webkit-touch-callout:default;user-select:auto;touch-action:auto}
+.export-preview summary{cursor:pointer;color:var(--ink);font-weight:750;padding:8px 0;touch-action:manipulation}
+.export-preview .mute{margin-top:12px}
+.share-status{min-height:2em;overflow-wrap:anywhere}
+@media(max-width:360px){.share-actions{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="decor" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="spark a">✦</div><div class="spark b">✧</div><div class="spark c">✦</div></div><main><div class="nav"><span class="wordmark">✦ POLICY PLAYGROUND · V4.0</span><button type="button" class="themebtn" id="theme" aria-label="切換明暗主題">☾</button></div><div id="app"></div></main>
+<div class="decor" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="spark a">✦</div><div class="spark b">✧</div><div class="spark c">✦</div></div><main><div class="nav"><span class="wordmark">✦ POLICY PLAYGROUND · V4.1</span><button type="button" class="themebtn" id="theme" aria-label="切換明暗主題">☾</button></div><div id="app"></div></main>
 <script>
 const CATS=["兩岸與國防","能源與經濟","憲政與國會","社會與民生","政黨與治理"];
 const P=[["green","民進黨（綠）","--g"],["blue","國民黨（藍）","--b"],["white","民眾黨（白）","--w"]];
@@ -413,6 +425,7 @@ function face(v){
 }
 function burst(b){if(reduced())return;for(let i=0;i<9;i++){const s=document.createElement("i");s.className="particle";s.setAttribute("aria-hidden","true");const a=i*2*Math.PI/9;s.style.setProperty("--dx",Math.cos(a)*95+"px");s.style.setProperty("--dy",Math.sin(a)*55+"px");b.append(s);s.addEventListener("animationend",()=>s.remove(),{once:true})}}
 function home(){
+ releaseExport();
  clearTimeout(transitionTimer);screen="home";locked=false;acceptAfter=0;res=null;
  if(chart){chart.destroy();chart=null}
  app.innerHTML='<section class="shell homehero"><div class="heroart"><svg class="mascot" viewBox="0 0 220 155" aria-hidden="true"><g class="float"><path d="M51 26q-15 0-15 15v24q0 15 15 15h20l13 13-2-13h15q15 0 15-15V41q0-15-15-15Z" fill="#f8c6dc" stroke="#7654c7" stroke-width="3"/><path d="M128 15q-14 0-14 14v28q0 14 14 14h10l-2 12 15-12h19q14 0 14-14V29q0-14-14-14Z" fill="#d7e9ff" stroke="#7654c7" stroke-width="3"/><rect x="65" y="69" width="90" height="69" rx="23" fill="#cceee0" stroke="#7654c7" stroke-width="3"/><path d="M88 93h44" stroke="#7654c7" stroke-width="4" stroke-linecap="round"/><path d="M100 106q10 12 20 0" fill="none" stroke="#7654c7" stroke-width="3" stroke-linecap="round"/><circle cx="85" cy="112" r="5" fill="#f8b9d0"/><circle cx="135" cy="112" r="5" fill="#f8b9d0"/><path d="M54 51h39M130 40h38M130 50h25" stroke="#7654c7" stroke-width="3" stroke-linecap="round"/><path d="M13 95l5-10 5 10 10 4-10 5-5 10-5-10-10-5Z" fill="#f6c86e"/><path d="M191 97l4-8 4 8 8 4-8 4-4 8-4-8-8-4Z" fill="#f6c86e"/></g></svg></div><div class="eyebrow">你的觀點，值得被看見 ✦</div><h1>台灣政黨<br><span class="highlight">光譜成分測驗</span></h1><p>從 100 題政策題庫隨機抽出 25 題，探索自己的觀點，完成五大維度綜合報告。</p><div class="tiles"><div class="tile"><strong>100</strong><small>題庫總量</small></div><div class="tile"><strong>25</strong><small>本次抽題</small></div><div class="tile"><strong>4–5</strong><small>分鐘</small></div></div><button class="btn start" id="go">開始探索 →</button><p class="mute" style="margin-top:20px">沒有標準答案，作答不會上傳或儲存。每次五大維度各抽 5 題，其中 15 題來自原始計分題、10 題為一般政策題。原始權重未經獨立查證，一般題不計入政黨分數。</p></section>';
@@ -466,15 +479,14 @@ app.addEventListener("dblclick",e=>{if(e.target.closest("button,.quiz-shell"))e.
 function result(){
   screen="result";locked=false;
   const {match,comp,rank,text}=res;
-  app.innerHTML=`<header class="reporthead"><div class="seal" aria-hidden="true">✦</div><div class="eyebrow">YOUR POLICY REPORT / 04</div><h1>你的政策<br><span class="highlight">分析報告</span></h1><p class="mute">${order.length} 題已完成！以下為自填問卷的描述性比較，不是政黨身分判定或投票建議。</p></header>
+  app.innerHTML=`<header class="reporthead"><div class="seal" aria-hidden="true">✦</div><div class="eyebrow">YOUR POLICY REPORT / 04.1</div><h1>你的政策<br><span class="highlight">分析報告</span></h1><p class="mute">${order.length} 題已完成！以下為自填問卷的描述性比較，不是政黨身分判定或投票建議。</p></header>
   <div class="card"><h2>本次作答總覽</h2><p class="mute">100 題題庫中抽出 ${order.length} 題；${res.coreCount} 題依原始權重比較，${order.length-res.coreCount} 題僅作政策偏好整理。</p><div class="tiles"><div class="tile"><strong>${res.stats.disagree}</strong><small>不同意</small></div><div class="tile"><strong>${res.stats.neutral}</strong><small>中立</small></div><div class="tile"><strong>${res.stats.agree}</strong><small>同意</small></div></div><p class="mute">作答分布描述的是對題目敘述的同意程度，不代表議題重要性。</p></div><div class="card"><h2>藍綠白成分比例</h2>
     <div class="bar3">${P.map(([k,,c])=>`<i style="width:${comp[k]}%;background:var(${c})"></i>`).join("")}</div>
     <div class="legend">${P.map(([k,n,c])=>`<span><i class="dot" style="background:var(${c})"></i>${n} ${f(comp[k])}</span>`).join("")}</div></div>
   <div class="card"><h2>立場契合度</h2>${P.map(([k,n,c])=>`<div class="row"><span>${n}</span><div class="track"><i style="width:${match[k]}%;background:var(${c})"></i></div><b>${f(match[k])}</b></div>`).join("")}</div>
   <div class="card"><h2>五大維度契合度</h2><div class="cv"><canvas id="radar" role="img" aria-label="五大維度雷達圖"></canvas></div></div>
   <div class="card"><h2>各維度詳細比較</h2><p class="mute">每個維度 5 題，其中 3 題納入既有政黨權重。</p>${CATS.map((cat,i)=>`<div class="dim"><h3>${cat}</h3><p class="mute">同意 ${res.byCat[i].agree} 題・中立 ${res.byCat[i].neutral} 題・不同意 ${res.byCat[i].disagree} 題</p>${P.map(([k,n,c])=>`<div class="row"><span>${n}</span><div class="track"><i style="width:${res.dims[i][k]}%;background:var(${c})"></i></div><b>${f(res.dims[i][k])}</b></div>`).join("")}</div>`).join("")}</div><div class="card"><h2>本次 25 題作答紀錄</h2><p class="mute">依五大維度整理；標註「比較題」者納入原始政黨權重，其餘為一般政策偏好。</p>${CATS.map((cat,c)=>`<div class="dim"><h3>${cat}</h3>${order.filter(i=>Q[i][1]===c&&ans[i]!==null).map(i=>`<div class="profile"><span><small class="mute">${weighted(i)?"比較題":"一般題"} · ${Q[i][0]}</small><br>${Q[i][2]}</span><b>${SC.find(a=>a[1]===ans[i])[0]}</b></div>`).join("")}</div>`).join("")}</div><div class="card"><h2>計分說明</h2><p>題庫 100 題，每個維度各 20 題。每次各抽 3 道原始比較題、2 道一般政策題，共 25 題。僅使用本次作答的 15 道比較題計算各黨契合度，再正規化為成分比例；未抽中題目不計入。10 道一般題只做描述性整理。原始權重未經獨立查證或實證校準，重測分數可能因抽題不同而改變。</p></div><div class="card"><h2>結果總結</h2><p>${text}</p></div>
-  <div class="btns"><button class="btn" id="copy">複製結果文字</button><button class="btn" id="dl">下載結果圖卡</button><button class="btn ghost" id="again">重新測驗</button></div>
-  <p class="mute" id="msg" style="margin-top:12px"></p>`;
+  <div class="card"><h2>保存與分享結果</h2><p class="mute">圖卡與分享內容只會在你的裝置上產生，請自行選擇是否分享。</p><div class="share-actions"><button type="button" class="btn primary" id="share">分享結果圖卡</button><a class="btn ghost" id="dl" download="tw-party-quiz.png" aria-disabled="true">下載 PNG</a><button type="button" class="btn ghost" id="share-site">分享測驗連結</button><button type="button" class="btn ghost" id="copy">複製結果文字</button><button type="button" class="btn ghost" id="again">重新測驗</button></div><details class="export-preview" id="preview"><summary>預覽圖卡／手動儲存圖片</summary><img id="export-img" alt="本次政策測驗結果圖卡" hidden><p class="mute">手機可長按圖卡，選擇儲存圖片或使用系統分享選單。若內建瀏覽器不支援，請改用 Safari 或 Chrome 開啟。</p></details><p class="mute share-status" id="msg" role="status" aria-live="polite"></p></div>`;
   const ink=css("--mute"),line=css("--line");
   try{if(typeof Chart!=="undefined")chart=new Chart($("#radar"),{type:"radar",
     data:{labels:CATS,datasets:P.map(([k,n,c],j)=>({label:n,data:res.dims.map(d=>+d[k].toFixed(1)),borderColor:col(k),backgroundColor:col(k)+"22",pointBackgroundColor:col(k),borderWidth:2}))},
@@ -482,7 +494,10 @@ function result(){
   if(!chart){$(".cv").innerHTML="<p class=\"mute\">雷達圖載入失敗，仍可查看下方各維度數據。</p>";}
   $("#again").onclick=()=>{home();window.scrollTo(0,0)};
   $("#copy").onclick=copy;
-  $("#dl").onclick=()=>{try{card()}catch(e){if($("#msg"))$("#msg").textContent="無法產生圖卡，請稍後再試或複製文字。"}};
+  $("#share").onclick=shareCard;
+  $("#share-site").onclick=shareSite;
+  $("#dl").onclick=()=>{if(exportState){$("#preview").open=true;status("已提出下載請求；若沒有出現檔案，可長按下方圖卡儲存。")}};
+  prepareExport();
 }
 function summary(){
   const {match,comp,text}=res;
@@ -503,7 +518,7 @@ function wrap(ctx,t,x,y,w,lh){
   }
   ctx.fillText(line,x,y);return y+lh;
 }
-function card(){
+function renderCard(){
   const {match,comp,text}=res,W=900,H=1200,c=document.createElement("canvas");c.width=W;c.height=H;
   const x=c.getContext("2d"),bg=css("--card"),ink=css("--ink"),mute=css("--mute"),ln=css("--line");
   const ff='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
@@ -528,8 +543,72 @@ function card(){
   x.textAlign="left";x.textBaseline="alphabetic";
   x.fillStyle=ink;x.font="24px "+ff;
   wrap(x,text,60,900,780,38);
-  const a=document.createElement("a");a.download="tw-party-quiz.png";a.href=c.toDataURL("image/png");document.body.appendChild(a);a.click();a.remove();
-  $("#msg").textContent="已產生結果圖卡。";
+  return c;
+}
+let exportState=null;
+const siteURL="https://jhuoqing.github.io/Taiwan_party/";
+function status(t){const m=$("#msg");if(m)m.textContent=t}
+function releaseExport(){
+ if(exportState&&exportState.url&&typeof URL.revokeObjectURL==="function")URL.revokeObjectURL(exportState.url);
+ exportState=null;
+}
+function prepareExport(){
+ releaseExport();
+ const img=$("#export-img"),dl=$("#dl");
+ try{
+  const canvas=renderCard();
+  const data=canvas.toDataURL("image/png");
+  if(!data.startsWith("data:image/png;base64,"))throw Error("PNG encoding failed");
+  const raw=atob(data.split(",")[1]),bytes=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  const blob=new Blob([bytes],{type:"image/png"});
+  let file=null,url=null;
+  try{file=new File([blob],"tw-party-quiz.png",{type:"image/png"})}catch(e){}
+  try{url=URL.createObjectURL(blob)}catch(e){}
+  exportState={data,blob,file,url};
+  img.src=data;img.hidden=false;
+  dl.href=url||data;dl.removeAttribute("aria-disabled");
+  status("圖卡已就緒，可下載、分享或長按儲存。");
+ }catch(e){
+  dl.removeAttribute("href");dl.setAttribute("aria-disabled","true");
+  status("目前瀏覽器無法產生 PNG，可分享測驗連結或複製結果文字。");
+ }
+}
+function showPreview(t){
+ const preview=$("#preview");if(preview)preview.open=true;
+ status(t);
+}
+function canShareFile(file){
+ try{return !!(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){return false}
+}
+async function shareCard(){
+ if(!exportState){prepareExport();if(!exportState)return}
+ const state=exportState;
+ if(!canShareFile(state.file)){
+  showPreview("此瀏覽器不支援直接分享圖片。請長按圖卡儲存，或使用下載 PNG，再從相簿或檔案分享。");
+  return;
+ }
+ try{
+  await navigator.share({files:[state.file],title:"台灣政黨光譜成分測驗"});
+  if(exportState===state)status("已完成系統分享操作。");
+ }catch(e){
+  if(exportState!==state)return;
+  if(e.name==="AbortError"){status("已取消分享，圖卡仍可下載。");return}
+  showPreview("圖片分享未完成。請使用下載 PNG，或長按圖卡手動儲存。");
+ }
+}
+async function shareSite(){
+ if(navigator.share){
+  try{await navigator.share({title:"台灣政黨光譜成分測驗",text:"從 100 道政策議題抽出 25 題，探索自己的政策觀點。",url:siteURL});status("已完成系統分享操作。");return}
+  catch(e){if(e.name==="AbortError"){status("已取消分享。");return}}
+ }
+ let ok=false;
+ try{if(navigator.clipboard){await navigator.clipboard.writeText(siteURL);ok=true}}catch(e){}
+ if(!ok){
+  const a=document.createElement("textarea");a.value=siteURL;a.readOnly=true;Object.assign(a.style,{position:"fixed",left:"0",top:"0",opacity:"0",fontSize:"16px"});document.body.appendChild(a);
+  try{a.select();a.setSelectionRange(0,a.value.length);ok=document.execCommand("copy")}catch(e){}finally{a.remove()}
+ }
+ status(ok?"已複製測驗連結，可貼到聊天或社群。":"請手動複製測驗連結："+siteURL);
 }
 home();
 </script>
