@@ -204,10 +204,24 @@ main{width:100%;padding-left:max(20px,env(safe-area-inset-left));padding-right:m
 }
 @media(prefers-reduced-motion:reduce){.quiz-shell .q,.opt.on .orb svg{animation:none!important}}
 
+
+/* V3.3 — retain pinch zoom, suppress accidental double-tap zoom */
+html,body,main,#app,.shell,#opts,.opt,.btn,.themebtn{touch-action:manipulation}
+button{-webkit-tap-highlight-color:transparent}
+.opt,.btn,.themebtn{-webkit-user-select:none;user-select:none}
+.opt .orb,.opt .mark,.opt .particle{pointer-events:none}
+.opt[aria-disabled="true"]{cursor:default}
+.opt[aria-disabled="true"]:not(.on){opacity:.75}
+.quiz-shell .q:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.quiz-shell .q:not(:focus-visible){outline:none}
+.quiz-shell .q{animation:none}
+.quiz-shell .q.refresh{animation:questionFade .23s ease-out both}
+@media(pointer:coarse){.opt:hover:not(.on){transform:none}}
+@media(prefers-reduced-motion:reduce){.quiz-shell .q.refresh{animation:none!important}}
 </style>
 </head>
 <body>
-<div class="decor" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="spark a">✦</div><div class="spark b">✧</div><div class="spark c">✦</div></div><main><div class="nav"><span class="wordmark">✦ POLICY PLAYGROUND · V3.2</span><button type="button" class="themebtn" id="theme" aria-label="切換明暗主題">☾</button></div><div id="app"></div></main>
+<div class="decor" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="spark a">✦</div><div class="spark b">✧</div><div class="spark c">✦</div></div><main><div class="nav"><span class="wordmark">✦ POLICY PLAYGROUND · V3.3</span><button type="button" class="themebtn" id="theme" aria-label="切換明暗主題">☾</button></div><div id="app"></div></main>
 <script>
 const CATS=["兩岸與國防","能源與經濟","憲政與國會","社會與民生","政黨與治理"];
 const P=[["green","民進黨（綠）","--g"],["blue","國民黨（藍）","--b"],["white","民眾黨（白）","--w"]];
@@ -260,9 +274,9 @@ blue:"您的作答與國民黨（藍）的政策立場重疊度最高，較重�
 white:"您的作答與民眾黨（白）的政策立場重疊度最高，較重視跳脫藍綠對立、財政紀律、制度改革與務實治理等議題。"};
 const $=s=>document.querySelector(s),app=$("#app");
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-let ans=Array(Q.length).fill(null),idx=0,chart=null,res=null,order=[],locked=false;
+let ans=Array(Q.length).fill(null),idx=0,chart=null,res=null,order=[],locked=false,screen='home',transitionTimer=0,acceptAfter=0;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function buildOrder(){const groups=CATS.map((_,c)=>shuffle(Q.map((q,i)=>q[1]===c?i:-1).filter(i=>i>=0)));return Array.from({length:8},()=>shuffle(groups.map((_,c)=>c)).map(c=>groups[c].pop())).flat()}
+function buildOrder(){const groups=CATS.map((_,c)=>shuffle(Q.map((q,i)=>q[1]===c?i:-1).filter(i=>i>=0)));const out=[];while(groups.some(g=>g.length)){for(const c of shuffle(groups.map((_,c)=>c))){if(groups[c].length)out.push(groups[c].pop())}}return out}
 
 
 function calc(list){
@@ -276,11 +290,11 @@ function calc(list){
 }
 function compute(){
   const all=Q.map((_,i)=>i),match=calc(all),sum=match.green+match.blue+match.white;
-  const comp={};P.forEach(([k])=>comp[k]=match[k]/sum*100);
+  const comp={};P.forEach(([k])=>comp[k]=sum>0?match[k]/sum*100:100/P.length);
   const dims=CATS.map((_,c)=>calc(all.filter(i=>Q[i][1]===c)));
   const rank=P.map(p=>p[0]).sort((a,b)=>comp[b]-comp[a]);
-  let text=comp[rank[0]]-comp[rank[2]]<0.01?"三黨的估算成分相同，無法區分最高契合者。":VERDICT[rank[0]];
-  if(comp[rank[0]]-comp[rank[2]]>=0.01&&comp[rank[0]]-comp[rank[1]]<5)text+="同時，您與"+name(rank[1])+"的成分相當接近，立場呈現跨黨派的混合特徵。";
+  let text=comp[rank[0]]-comp[rank[2]]<0.01?"三黨的估算成分相同，無法區分最高契合者。":comp[rank[0]]-comp[rank[1]]<0.01?"依原始權重，"+name(rank[0])+"與"+name(rank[1])+"並列最高契合度。":VERDICT[rank[0]];
+  if(comp[rank[0]]-comp[rank[1]]>=0.01&&comp[rank[0]]-comp[rank[1]]<5)text+="同時，您與"+name(rank[1])+"的成分相當接近，立場呈現跨黨派的混合特徵。";
   text+="本測驗僅依題目權重估算，不代表任何政黨的完整立場，結果僅供參考。";
   res={match,comp,dims,rank,text};
 }
@@ -293,18 +307,20 @@ const reduced=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const iconPaths=['<path d="M12 3 21 7v5c0 5-3.5 7.5-9 10-5.5-2.5-9-5-9-10V7z"/>','<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>','<path d="M3 9h18L12 3zM5 11v7m7-7v7m7-7v7M3 21h18"/>','<path d="m3 11 9-8 9 8M5 10v11h14V10m-10 11v-6h6v6"/>','<path d="M12 3v18M3 12h18m-15-6 12 12M18 6 6 18"/>'];
 const svgIcon=p=>'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const checkIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4 10-10"/></svg>';
+let measuredWidth=0,measuredHeight=0;
 function reserveQuestionSpace(){
  const q=$("#question");if(!q)return;
  const width=q.getBoundingClientRect().width;if(!width)return;
+ if(Math.abs(width-measuredWidth)<0.5&&measuredHeight){q.style.setProperty("--question-height",measuredHeight+"px");return;}
  const probe=q.cloneNode(false);probe.removeAttribute("id");probe.removeAttribute("tabindex");probe.setAttribute("aria-hidden","true");
  Object.assign(probe.style,{position:"absolute",visibility:"hidden",pointerEvents:"none",width:width+"px",height:"auto",minHeight:"0",maxHeight:"none",margin:"0",animation:"none"});
  q.parentElement.appendChild(probe);
  let height=0;for(const item of Q){probe.textContent=item[2];height=Math.max(height,probe.getBoundingClientRect().height)}
- probe.remove();q.style.setProperty("--question-height",Math.ceil(height)+"px");
+ probe.remove();measuredWidth=width;measuredHeight=Math.ceil(height);q.style.setProperty("--question-height",measuredHeight+"px");
 }
 let layoutWidth=0;
 window.addEventListener("resize",()=>{const w=document.documentElement.clientWidth;if(w!==layoutWidth){layoutWidth=w;reserveQuestionSpace()}},{passive:true});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(reserveQuestionSpace);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{measuredWidth=0;measuredHeight=0;reserveQuestionSpace()});
 function syncTheme(){const dark=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);$("#theme").innerHTML=svgIcon(dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>':'<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 9 9 0 1 0 20.5 14z"/>');$("#theme").setAttribute("aria-label",dark?"切換淺色模式":"切換深色模式")}
 $("#theme").onclick=()=>{const dark=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"light":"dark";syncTheme();if(chart&&res){chart.options.scales.r.ticks.color=css("--mute");chart.options.scales.r.grid.color=css("--line");chart.options.scales.r.angleLines.color=css("--line");chart.options.scales.r.pointLabels.color=css("--ink");chart.options.plugins.legend.labels.color=css("--ink");chart.data.datasets.forEach((d,i)=>{d.borderColor=col(P[i][0]);d.backgroundColor=d.borderColor+"22";d.pointBackgroundColor=d.borderColor});chart.update("none")}};
 syncTheme();
@@ -320,28 +336,58 @@ function face(v){
 }
 function burst(b){if(reduced())return;for(let i=0;i<9;i++){const s=document.createElement("i");s.className="particle";s.setAttribute("aria-hidden","true");const a=i*2*Math.PI/9;s.style.setProperty("--dx",Math.cos(a)*95+"px");s.style.setProperty("--dy",Math.sin(a)*55+"px");b.append(s);s.addEventListener("animationend",()=>s.remove(),{once:true})}}
 function home(){
+ clearTimeout(transitionTimer);screen="home";locked=false;acceptAfter=0;res=null;
  if(chart){chart.destroy();chart=null}
  app.innerHTML='<section class="shell homehero"><div class="heroart"><svg class="mascot" viewBox="0 0 220 155" aria-hidden="true"><g class="float"><path d="M51 26q-15 0-15 15v24q0 15 15 15h20l13 13-2-13h15q15 0 15-15V41q0-15-15-15Z" fill="#f8c6dc" stroke="#7654c7" stroke-width="3"/><path d="M128 15q-14 0-14 14v28q0 14 14 14h10l-2 12 15-12h19q14 0 14-14V29q0-14-14-14Z" fill="#d7e9ff" stroke="#7654c7" stroke-width="3"/><rect x="65" y="69" width="90" height="69" rx="23" fill="#cceee0" stroke="#7654c7" stroke-width="3"/><path d="M88 93h44" stroke="#7654c7" stroke-width="4" stroke-linecap="round"/><path d="M100 106q10 12 20 0" fill="none" stroke="#7654c7" stroke-width="3" stroke-linecap="round"/><circle cx="85" cy="112" r="5" fill="#f8b9d0"/><circle cx="135" cy="112" r="5" fill="#f8b9d0"/><path d="M54 51h39M130 40h38M130 50h25" stroke="#7654c7" stroke-width="3" stroke-linecap="round"/><path d="M13 95l5-10 5 10 10 4-10 5-5 10-5-10-10-5Z" fill="#f6c86e"/><path d="M191 97l4-8 4 8 8 4-8 4-4 8-4-8-8-4Z" fill="#f6c86e"/></g></svg></div><div class="eyebrow">你的觀點，值得被看見 ✦</div><h1>台灣政黨<br><span class="highlight">光譜成分測驗</span></h1><p>用 40 道政策議題，探索自己的觀點，看看與三個政黨的既有權重有多少重疊。</p><div class="tiles"><div class="tile"><strong>40</strong><small>道題目</small></div><div class="tile"><strong>5</strong><small>大維度</small></div><div class="tile"><strong>6–8</strong><small>分鐘</small></div></div><button class="btn start" id="go">開始探索 →</button><p class="mute" style="margin-top:20px">沒有標準答案，作答不會上傳或儲存。原始 20 題權重未經獨立查證，新增 20 題僅呈現政策偏好。</p></section>';
- $("#go").onclick=()=>{ans=Array(Q.length).fill(null);order=buildOrder();idx=0;quiz();window.scrollTo(0,0)};
+ $("#go").onclick=()=>{ans=Array(Q.length).fill(null);order=buildOrder();idx=0;acceptAfter=performance.now()+350;quiz();window.scrollTo(0,0)};
 }
 function quiz(){
- const q=Q[order[idx]];locked=false;
+ const q=Q[order[idx]];
+ if(!q)return;
+ locked=false;
  const done=ans.filter(a=>a!==null).length;
- app.innerHTML='<section class="shell quiz-shell"><div class="top"><span class="category">'+svgIcon(iconPaths[q[1]])+'<span>'+CATS[q[1]]+'</span>'+'</span><span>第 '+(idx+1)+' / '+Q.length+' 題</span></div><div class="prog" role="progressbar" aria-label="完成進度" aria-valuemin="0" aria-valuemax="'+Q.length+'" aria-valuenow="'+done+'"><i style="width:'+done/Q.length*100+'%"></i></div><div class="milestones"><span>開始</span><span>完成 '+Math.round(done/Q.length*100)+'%</span><span>報告 ✦</span></div><div class="qcaption">你對這個說法的看法是？</div><h2 class="q" id="question" tabindex="-1">'+q[2]+'</h2><div id="opts" role="group" aria-labelledby="question">'+SC.map(([t,v])=>'<button type="button" class="opt'+(ans[order[idx]]===v?' on':'')+'" aria-pressed="'+(ans[order[idx]]===v)+'" data-v="'+v+'"><span class="orb" aria-hidden="true">'+face(v)+'</span><span class="optlabel">'+t+'</span><span class="mark" aria-hidden="true">'+checkIcon+'</span></button>').join("")+'</div><div class="btns"><button class="btn ghost" id="prev" '+(idx?'':'disabled')+'>← 上一題</button></div><p class="status" role="status" id="feedback">依照你的想法回答就好。</p></section>';
- const opts=[...document.querySelectorAll(".opt")];
- opts.forEach(b=>b.onclick=()=>{
-  if(locked)return;locked=true;ans[order[idx]]=+b.dataset.v;
-  opts.forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b));x.disabled=true});
-  $("#prev").disabled=true;burst(b);
-  const n=ans.filter(a=>a!==null).length;const pr=$(".prog");pr.setAttribute("aria-valuenow",n);pr.firstElementChild.style.width=n/Q.length*100+"%";$(".milestones span:nth-child(2)").textContent="完成 "+Math.round(n/Q.length*100)+"%";
-  $("#feedback").textContent=n===Q.length?"全部完成！":n%10===0?"已完成 "+n+" 題 ✦":"已記錄你的回答 ✓";
-  setTimeout(()=>{if(idx<Q.length-1){idx++;quiz()}else{compute();app.innerHTML='<section class="shell waiting"><div class="eyebrow">REPORT TIME</div><h1>整理你的政策報告</h1><div class="loader" aria-hidden="true"></div><p role="status">正在彙整五大維度…</p></section>';setTimeout(result,reduced()?0:650)}},reduced()?0:420);
- });
- $("#prev").onclick=()=>{if(idx&&!locked){idx--;quiz()}};
+ const first=screen!=="quiz"||!$(".quiz-shell");
+ screen="quiz";
+ if(first){
+  app.innerHTML='<section class="shell quiz-shell"><div class="top"><span class="category" id="cat"></span><span id="counter"></span></div><div class="prog" role="progressbar" aria-label="完成進度" aria-valuemin="0" aria-valuemax="'+Q.length+'"><i style="width:0%"></i></div><div class="milestones"><span>開始</span><span></span><span>報告 ✦</span></div><div class="qcaption">你對這個說法的看法是？</div><h2 class="q" id="question" tabindex="-1" aria-live="polite"></h2><div id="opts" role="group" aria-labelledby="question">'+SC.map(([t,v])=>'<button type="button" class="opt" aria-pressed="false" aria-disabled="false" data-v="'+v+'"><span class="orb" aria-hidden="true">'+face(v)+'</span><span class="optlabel">'+t+'</span><span class="mark" aria-hidden="true">'+checkIcon+'</span></button>').join("")+'</div><div class="btns"><button type="button" class="btn ghost" id="prev">← 上一題</button></div><p class="status" role="status" id="feedback"></p></section>';
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=e=>answer(b,e));
+  $("#prev").onclick=()=>{if(screen!=="quiz"||locked||idx===0||performance.now()<acceptAfter)return;idx--;acceptAfter=performance.now()+250;quiz()};
+ }
+ $("#cat").innerHTML=svgIcon(iconPaths[q[1]])+'<span>'+CATS[q[1]]+'</span>';
+ $("#counter").textContent="第 "+(idx+1)+" / "+Q.length+" 題";
+ const heading=$("#question");heading.textContent=q[2];heading.classList.remove("refresh");
+ requestAnimationFrame(()=>{if(screen==="quiz"&&heading.isConnected)heading.classList.add("refresh")});
+ document.querySelectorAll(".opt").forEach(b=>{const selected=ans[order[idx]]===Number(b.dataset.v);b.classList.toggle("on",selected);b.setAttribute("aria-pressed",String(selected));b.setAttribute("aria-disabled","false");b.querySelectorAll(".particle").forEach(p=>p.remove())});
+ $("#prev").disabled=idx===0;
+ updateProgress(done);
+ $("#feedback").textContent="依照你的想法回答就好。";
  reserveQuestionSpace();layoutWidth=document.documentElement.clientWidth;
- try{$("#question").focus({preventScroll:true})}catch(e){}
 }
+function updateProgress(n){const pr=$(".prog");pr.setAttribute("aria-valuenow",n);pr.firstElementChild.style.width=n/Q.length*100+"%";$(".milestones span:nth-child(2)").textContent="完成 "+Math.round(n/Q.length*100)+"%"}
+function answer(b,e){
+ if(screen!=="quiz"||locked||performance.now()<acceptAfter)return;
+ const value=Number(b.dataset.v);if(!SC.some(a=>a[1]===value))return;
+ locked=true;acceptAfter=performance.now()+550;
+ ans[order[idx]]=value;
+ document.querySelectorAll(".opt").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b));x.setAttribute("aria-disabled","true")});
+ $("#prev").disabled=true;burst(b);
+ const n=ans.filter(a=>a!==null).length;updateProgress(n);
+ $("#feedback").textContent=n===Q.length?"全部完成！":n%10===0?"已完成 "+n+" 題 ✦":"已記錄你的回答 ✓";
+ const current=idx;
+ transitionTimer=setTimeout(()=>{
+  if(screen!=="quiz"||!locked||idx!==current)return;
+  if(idx<Q.length-1){idx++;quiz();return}
+  const missing=order.findIndex(i=>ans[i]===null);
+  if(missing!==-1){idx=missing;quiz();return}
+  compute();screen="waiting";app.innerHTML='<section class="shell waiting"><div class="eyebrow">REPORT TIME</div><h1>整理你的政策報告</h1><div class="loader" aria-hidden="true"></div><p role="status">正在彙整五大維度…</p></section>';
+  window.scrollTo(0,0);
+  transitionTimer=setTimeout(()=>{if(screen==="waiting")result()},reduced()?0:500);
+ },reduced()?0:420);
+}
+app.addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" ")){e.preventDefault()}});
+app.addEventListener("dblclick",e=>{if(e.target.closest("button,.quiz-shell"))e.preventDefault()});
 function result(){
+  screen="result";locked=false;
   const {match,comp,rank,text}=res;
   app.innerHTML=`<header class="reporthead"><div class="seal" aria-hidden="true">✦</div><div class="eyebrow">YOUR POLICY REPORT / 03</div><h1>你的政策<br><span class="highlight">分析報告</span></h1><p class="mute">40 題已完成！以下為自填問卷的描述性比較，不是政黨身分判定或投票建議。</p></header>
   <div class="card"><h2>藍綠白成分比例</h2>
@@ -353,24 +399,25 @@ function result(){
   <div class="btns"><button class="btn" id="copy">複製結果文字</button><button class="btn" id="dl">下載結果圖卡</button><button class="btn ghost" id="again">重新測驗</button></div>
   <p class="mute" id="msg" style="margin-top:12px"></p>`;
   const ink=css("--mute"),line=css("--line");
-  if(typeof Chart!=="undefined")chart=new Chart($("#radar"),{type:"radar",
+  try{if(typeof Chart!=="undefined")chart=new Chart($("#radar"),{type:"radar",
     data:{labels:CATS,datasets:P.map(([k,n,c],j)=>({label:n,data:res.dims.map(d=>+d[k].toFixed(1)),borderColor:col(k),backgroundColor:col(k)+"22",pointBackgroundColor:col(k),borderWidth:2}))},
-    options:{animation:reduced()?false:{duration:650},maintainAspectRatio:false,scales:{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:"transparent",color:ink},grid:{color:line},angleLines:{color:line},pointLabels:{color:css("--ink"),font:{size:13}}}},plugins:{legend:{labels:{color:css("--ink")}}}}});
-  if(!chart){$(".cv").innerHTML="<p class=\"mute\">雷達圖載入失敗，仍可查看下方各維度數據。</p>";$("#dl").disabled=true;}
-  $("#again").onclick=home;
+    options:{animation:reduced()?false:{duration:650},maintainAspectRatio:false,scales:{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:"transparent",color:ink},grid:{color:line},angleLines:{color:line},pointLabels:{color:css("--ink"),font:{size:13}}}},plugins:{legend:{labels:{color:css("--ink")}}}}});}catch(e){chart=null;}
+  if(!chart){$(".cv").innerHTML="<p class=\"mute\">雷達圖載入失敗，仍可查看下方各維度數據。</p>";}
+  $("#again").onclick=()=>{home();window.scrollTo(0,0)};
   $("#copy").onclick=copy;
-  $("#dl").onclick=card;
+  $("#dl").onclick=()=>{try{card()}catch(e){if($("#msg"))$("#msg").textContent="無法產生圖卡，請稍後再試或複製文字。"}};
 }
 function summary(){
   const {match,comp,text}=res;
   return "【台灣政黨光譜成分測驗】\n成分比例："+P.map(([k,n])=>n+" "+f(comp[k])).join("｜")+"\n立場契合度："+P.map(([k,n])=>n+" "+f(match[k])).join("｜")+"\n"+text;
 }
 async function copy(){
-  const t=summary();
-  try{await navigator.clipboard.writeText(t)}catch(e){
-    const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove();
-  }
-  $("#msg").textContent="已複製結果文字。";
+ const t=summary(),msg=$("#msg");let ok=false;
+ try{if(!navigator.clipboard)throw Error("clipboard unavailable");await navigator.clipboard.writeText(t);ok=true}catch(e){
+  const a=document.createElement("textarea");a.value=t;a.readOnly=true;Object.assign(a.style,{position:"fixed",top:"0",left:"0",width:"1px",height:"1px",opacity:"0",fontSize:"16px"});document.body.appendChild(a);
+  try{a.focus({preventScroll:true});a.select();a.setSelectionRange(0,a.value.length);ok=document.execCommand("copy")}catch(_){}finally{a.remove()}
+ }
+ if(msg&&msg.isConnected)msg.textContent=ok?"已複製結果文字。":"無法自動複製，請使用瀏覽器的分享或手動複製功能。";
 }
 function wrap(ctx,t,x,y,w,lh){
   let line="";
@@ -395,10 +442,16 @@ function card(){
     x.fillStyle=ln;x.fillRect(280,y-10,460,16);x.fillStyle=col(k);x.fillRect(280,y-10,460*match[k]/100,16);
     x.fillStyle=ink;x.fillText(f(match[k]),760,y+8);
   });
-  const rc=chart.canvas,ratio=Math.min(600/rc.width,390/rc.height);x.drawImage(rc,(W-rc.width*ratio)/2,480,rc.width*ratio,rc.height*ratio);
+  // Draw the export radar independently of the live chart and its animation.
+  const cx=450,cy=680,rad=140,point=(i,v)=>[cx+rad*v*Math.sin(i*2*Math.PI/5),cy-rad*v*Math.cos(i*2*Math.PI/5)];
+  function poly(values){x.beginPath();values.forEach((v,i)=>{const [px,py]=point(i,v);if(i===0)x.moveTo(px,py);else x.lineTo(px,py)});x.closePath()}
+  x.strokeStyle=ln;x.lineWidth=2;for(const t of [.25,.5,.75,1]){poly(CATS.map(()=>t));x.stroke()}
+  CATS.forEach((cat,i)=>{const [px,py]=point(i,1);x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();const [lx,ly]=point(i,1.28);x.fillStyle=ink;x.font="20px "+ff;x.textAlign="center";x.textBaseline="middle";x.fillText(cat,lx,ly)});
+  P.forEach(([k])=>{poly(res.dims.map(d=>d[k]/100));x.fillStyle=col(k)+"22";x.fill();x.strokeStyle=col(k);x.lineWidth=3;x.stroke()});
+  x.textAlign="left";x.textBaseline="alphabetic";
   x.fillStyle=ink;x.font="24px "+ff;
   wrap(x,text,60,900,780,38);
-  const a=document.createElement("a");a.download="tw-party-quiz.png";a.href=c.toDataURL("image/png");a.click();
+  const a=document.createElement("a");a.download="tw-party-quiz.png";a.href=c.toDataURL("image/png");document.body.appendChild(a);a.click();a.remove();
   $("#msg").textContent="已產生結果圖卡。";
 }
 home();
