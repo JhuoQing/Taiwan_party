@@ -42,6 +42,33 @@ p{margin:0 0 14px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .cv{position:relative;height:340px}
 .hide{display:none}
+
+:root{--bg:#f0f2f5;--card:#ffffff;--ink:#182338;--mute:#64748b;--line:#dce2ea}
+body{min-height:100dvh;background:radial-gradient(ellipse at 0% 0%,#159b6719,transparent 45%),radial-gradient(ellipse at 100% 15%,#326cda20,transparent 46%),radial-gradient(ellipse at 75% 100%,#0fb5b01c,transparent 45%),var(--bg);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:36px 36px;opacity:.20;mask-image:linear-gradient(#000,transparent 85%)}
+main{position:relative;max-width:820px;padding:48px 24px 64px}
+h1{font-size:clamp(30px,6vw,52px);letter-spacing:-.045em;line-height:1.18}
+h2{font-size:19px;letter-spacing:.01em}
+.card{border-radius:22px;padding:24px;box-shadow:0 12px 36px #10182809}
+.hero{height:5px;max-width:120px;margin-bottom:26px}
+.eyebrow{font-size:12px;letter-spacing:.18em;font-weight:750;color:var(--mute);margin-bottom:20px}
+.lead{font-size:18px;line-height:1.8;max-width:620px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.tile strong{display:block;font-size:27px;line-height:1.2}
+.tile small{color:var(--mute)}
+.btn{border-radius:12px;padding:14px 24px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.opt{border-radius:14px;padding:17px 19px;min-height:58px;transition:background .15s,border .15s}
+.q{font-size:clamp(21px,4vw,28px);min-height:110px;font-weight:650}
+.prog{height:6px;margin-bottom:32px}.prog i{background:linear-gradient(90deg,var(--g),var(--b),var(--w))}
+.row{grid-template-columns:110px 1fr 62px}
+.dim{padding:15px 0;border-top:1px solid var(--line)}
+.dim h3{font-size:16px;margin:0 0 10px}
+.profile{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:14px}.profile span:first-child{flex:1}.profile b{font-variant-numeric:tabular-nums}
+@media(max-width:480px){main{padding:24px 16px 48px}.card{padding:18px}.tile{padding:12px}.tile strong{font-size:23px}.row{grid-template-columns:90px 1fr 54px;gap:7px}.cv{height:300px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101522;--card:#1a2232;--ink:#eff4ff;--mute:#a4b0c5;--line:#303b50}}
 </style>
 </head>
 <body>
@@ -70,7 +97,27 @@ const Q=[
 ["Q17",4,"打破「藍綠兩黨輪流執政」的政治結構，建立強大的第三勢力，比單純的政黨輪替更重要。",-2,-2,2],
 ["Q18",4,"為了防範境外勢力滲透，政府應對與中國大陸有密切往來的政黨、媒體與意見領袖，建立更嚴格的國安審查機制。",2,-2,-1],
 ["Q19",4,"台灣應推動「不在籍投票」或「移轉投票」，以保障外地工作與就學民眾的憲法投票權。",-1,2,2],
-["Q20",4,"台灣的司法體系與媒體環境目前缺乏足夠的獨立性與公信力，需要進行徹底的結構性改革。",-2,1,2]
+["Q20",4,"台灣的司法體系與媒體環境目前缺乏足夠的獨立性與公信力，需要進行徹底的結構性改革。",-2,1,2],
+["Q21",0,"台灣應加強關鍵基礎設施的民防與災害應變訓練。",0,0,0],
+["Q22",0,"兩岸應優先建立海空意外事件的危機通報管道。",0,0,0],
+["Q23",0,"國防採購應定期公開可公開的成本與執行進度。",0,0,0],
+["Q24",0,"政府應推動供應鏈多元化，降低對單一市場的依賴。",0,0,0],
+["Q25",1,"電力政策應同時公開各種能源的成本、碳排與供電風險。",0,0,0],
+["Q26",1,"政府應優先投資電網韌性、儲能與節能。",0,0,0],
+["Q27",1,"碳費收入應部分用於協助受影響的勞工與中小企業。",0,0,0],
+["Q28",1,"重大公共投資應公布長期成本效益評估。",0,0,0],
+["Q29",2,"重大法案應保留充分的公開審議及社會參與時間。",0,0,0],
+["Q30",2,"行政與立法機關之間的權限爭議應有明確的解決程序。",0,0,0],
+["Q31",2,"政治獻金及利益衝突資訊應更容易被公眾查閱。",0,0,0],
+["Q32",2,"選舉制度改革應兼顧代表性與政府運作效率。",0,0,0],
+["Q33",3,"政府應增加長期照顧與托育服務的公共投入。",0,0,0],
+["Q34",3,"租屋市場應提高租金與契約資訊的透明度。",0,0,0],
+["Q35",3,"最低工資調整應同時考量物價與產業承受能力。",0,0,0],
+["Q36",3,"政府應改善偏鄉醫療與交通服務。",0,0,0],
+["Q37",4,"政府採購資料應以可供公眾分析的格式公開。",0,0,0],
+["Q38",4,"政府使用人工智慧進行行政決策時應提供申訴管道。",0,0,0],
+["Q39",4,"公共政策應定期接受獨立成效評估。",0,0,0],
+["Q40",4,"打擊不實資訊的制度應兼顧言論自由及正當程序。",0,0,0]
 ];
 const VERDICT={
 green:"您的作答與民進黨（綠）的政策立場重疊度最高，較重視主權對等、國防嚇阻、非核與轉型正義等議題。",
@@ -78,7 +125,10 @@ blue:"您的作答與國民黨（藍）的政策立場重疊度最高，較重�
 white:"您的作答與民眾黨（白）的政策立場重疊度最高，較重視跳脫藍綠對立、財政紀律、制度改革與務實治理等議題。"};
 const $=s=>document.querySelector(s),app=$("#app");
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-let ans=Array(Q.length).fill(null),idx=0,chart=null,res=null;
+let ans=Array(Q.length).fill(null),idx=0,chart=null,res=null,order=[],locked=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildOrder(){const groups=CATS.map((_,c)=>shuffle(Q.map((q,i)=>q[1]===c?i:-1).filter(i=>i>=0)));return Array.from({length:8},()=>shuffle(groups.map((_,c)=>c)).map(c=>groups[c].pop())).flat()}
+
 
 function calc(list){
   const out={};
@@ -94,8 +144,8 @@ function compute(){
   const comp={};P.forEach(([k])=>comp[k]=match[k]/sum*100);
   const dims=CATS.map((_,c)=>calc(all.filter(i=>Q[i][1]===c)));
   const rank=P.map(p=>p[0]).sort((a,b)=>comp[b]-comp[a]);
-  let text=VERDICT[rank[0]];
-  if(comp[rank[0]]-comp[rank[1]]<5)text+="同時，您與"+name(rank[1])+"的成分相當接近，立場呈現跨黨派的混合特徵。";
+  let text=comp[rank[0]]-comp[rank[2]]<0.01?"三黨的估算成分相同，無法區分最高契合者。":VERDICT[rank[0]];
+  if(comp[rank[0]]-comp[rank[2]]>=0.01&&comp[rank[0]]-comp[rank[1]]<5)text+="同時，您與"+name(rank[1])+"的成分相當接近，立場呈現跨黨派的混合特徵。";
   text+="本測驗僅依題目權重估算，不代表任何政黨的完整立場，結果僅供參考。";
   res={match,comp,dims,rank,text};
 }
@@ -106,35 +156,36 @@ const f=n=>n.toFixed(1)+"%";
 function home(){
   if(chart){chart.destroy();chart=null}
   app.innerHTML=`<div class="hero"><i style="background:var(--g)"></i><i style="background:var(--b)"></i><i style="background:var(--w)"></i></div>
-  <h1>台灣政黨光譜成分測驗</h1>
-  <p>共 20 題，約需 3 分鐘。依你對兩岸、能源、憲政、民生與治理議題的看法，估算與民進黨、國民黨、民眾黨的立場契合度與成分比例。</p>
-  <p class="mute">作答不會上傳或儲存，所有計算都在你的瀏覽器內完成。</p>
+  <div class="eyebrow">TAIWAN · POLICY EXPLORER / 02</div><h1>台灣政黨<br>光譜成分測驗</h1>
+  <p>共 40 題，約需 6–8 分鐘。每次測驗重新排列題目。依你對兩岸、能源、憲政、民生與治理議題的看法，估算與民進黨、國民黨、民眾黨的立場契合度與成分比例。</p>
+  <div class="tiles"><div class="tile"><strong>40</strong><small>政策議題</small></div><div class="tile"><strong>05</strong><small>分析維度</small></div><div class="tile"><strong>03</strong><small>政黨比較</small></div></div><p class="mute">新增 20 題用於政策偏好分析，不影響原始政黨計分。原始權重未經獨立查證。</p><p class="mute">作答不會上傳或儲存，所有計算都在你的瀏覽器內完成。</p>
   <div class="btns"><button class="btn" id="go">開始測驗</button></div>`;
-  $("#go").onclick=()=>{ans=Array(Q.length).fill(null);idx=0;quiz()};
+  $("#go").onclick=()=>{ans=Array(Q.length).fill(null);order=buildOrder();idx=0;quiz()};
 }
 function quiz(){
-  const q=Q[idx];
+  const q=Q[order[idx]]; locked=false;
   app.innerHTML=`<div class="top"><span>${CATS[q[1]]}</span><span>${idx+1} / ${Q.length}</span></div>
   <div class="prog"><i style="width:${(idx+1)/Q.length*100}%"></i></div>
   <p class="q">${q[2]}</p>
-  <div id="opts">${SC.map(([t,v])=>`<button class="opt${ans[idx]===v?" on":""}" data-v="${v}">${t}<span>${v>0?"+"+v:v}</span></button>`).join("")}</div>
+  <div id="opts">${SC.map(([t,v])=>`<button class="opt${ans[order[idx]]===v?" on":""}" data-v="${v}">${t}<span>${v>0?"+"+v:v}</span></button>`).join("")}</div>
   <div class="btns"><button class="btn ghost" id="prev" ${idx?"":"disabled style='opacity:.4;cursor:default'"}>上一題</button></div>`;
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
-    ans[idx]=+b.dataset.v;
+    if(locked)return;locked=true;
+    ans[order[idx]]=+b.dataset.v;
     document.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b));
     setTimeout(()=>{if(idx<Q.length-1){idx++;quiz()}else{compute();result()}},180);
   });
-  $("#prev").onclick=()=>{if(idx){idx--;quiz()}};
+  $("#prev").onclick=()=>{if(idx&&!locked){idx--;quiz()}};
 }
 function result(){
   const {match,comp,rank,text}=res;
-  app.innerHTML=`<h1>你的測驗結果</h1>
+  app.innerHTML=`<div class="eyebrow">YOUR POLICY REPORT / 02</div><h1>你的政策分析報告</h1><p class="mute">以下為自填問卷的描述性比較，不是政黨身分判定或投票建議。</p>
   <div class="card"><h2>藍綠白成分比例</h2>
     <div class="bar3">${P.map(([k,,c])=>`<i style="width:${comp[k]}%;background:var(${c})"></i>`).join("")}</div>
     <div class="legend">${P.map(([k,n,c])=>`<span><i class="dot" style="background:var(${c})"></i>${n} ${f(comp[k])}</span>`).join("")}</div></div>
   <div class="card"><h2>立場契合度</h2>${P.map(([k,n,c])=>`<div class="row"><span>${n}</span><div class="track"><i style="width:${match[k]}%;background:var(${c})"></i></div><b>${f(match[k])}</b></div>`).join("")}</div>
   <div class="card"><h2>五大維度契合度</h2><div class="cv"><canvas id="radar" role="img" aria-label="五大維度雷達圖"></canvas></div></div>
-  <div class="card"><h2>結果總結</h2><p>${text}</p></div>
+  <div class="card"><h2>各維度詳細比較</h2>${CATS.map((cat,i)=>`<div class="dim"><h3>${cat}</h3>${P.map(([k,n,c])=>`<div class="row"><span>${n}</span><div class="track"><i style="width:${res.dims[i][k]}%;background:var(${c})"></i></div><b>${f(res.dims[i][k])}</b></div>`).join("")}</div>`).join("")}</div><div class="card"><h2>新增政策議題：你的回答</h2><p class="mute">這些議題未設定政黨權重，僅呈現個人政策偏好。</p>${CATS.map((cat,c)=>`<div class="dim"><h3>${cat}</h3>${Q.map((q,i)=>q[1]===c&&i>=20?`<div class="profile"><span>${q[2]}</span><b>${SC.find(a=>a[1]===ans[i])[0]}</b></div>`:"").join("")}</div>`).join("")}</div><div class="card"><h2>計分說明</h2><p>原始 20 題依既有權重計算各黨契合度，再將三黨分數正規化為成分比例。新增 20 題不參與政黨計分；權重並非政黨官方資料，也未經實證校準。</p></div><div class="card"><h2>結果總結</h2><p>${text}</p></div>
   <div class="btns"><button class="btn" id="copy">複製結果文字</button><button class="btn" id="dl">下載結果圖卡</button><button class="btn ghost" id="again">重新測驗</button></div>
   <p class="mute" id="msg" style="margin-top:12px"></p>`;
   const ink=css("--mute"),line=css("--line");
