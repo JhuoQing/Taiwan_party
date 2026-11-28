@@ -230,168 +230,81 @@ button{-webkit-tap-highlight-color:transparent}
 .export-preview .mute{margin-top:12px}
 .share-status{min-height:2em;overflow-wrap:anywhere}
 @media(max-width:360px){.share-actions{grid-template-columns:1fr}}
+
+/* V5.1 navigation and review */
+.navgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.navgrid button{font:inherit;font-size:14px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.navgrid button.done{background:var(--lav);color:#35265a}.navgrid button.unknown{border-style:dashed}.navgrid button.current{outline:2px solid var(--accent);outline-offset:2px}
+.quiznav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}.quiznav .btn{min-height:44px;font-size:14px;padding:12px 8px}
+.unknown-opt{width:100%;font:inherit;border:1px dashed var(--accent);background:var(--card);color:var(--ink);border-radius:14px;min-height:48px;margin:2px 0 8px;touch-action:manipulation;cursor:pointer}.unknown-opt.on{background:var(--sel);border:2px solid var(--accent)}
+.review-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.review-row button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px;cursor:pointer;touch-action:manipulation}
+.evidence{margin-top:10px;padding:10px;border-radius:12px;border:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}.evidence p{margin:0 0 8px}.evidence a{color:var(--accent);text-decoration:underline}
+.draft-opt{display:flex;align-items:flex-start;gap:9px;text-align:left;margin:18px 0;color:var(--mute);font-size:13px}.draft-opt input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+details summary{cursor:pointer;touch-action:manipulation}.track.empty{opacity:.5}
+@media(max-width:480px){.navgrid{gap:6px}.review-row{gap:8px;font-size:14px}}
 </style>
 </head>
 <body>
-<div class="decor" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="spark a">✦</div><div class="spark b">✧</div><div class="spark c">✦</div></div><main><div class="nav"><span class="wordmark">✦ POLICY PLAYGROUND · V4.1</span><button type="button" class="themebtn" id="theme" aria-label="切換明暗主題">☾</button></div><div id="app"></div></main>
+<div class="decor" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="spark a">✦</div><div class="spark b">✧</div><div class="spark c">✦</div></div><main><div class="nav"><span class="wordmark">✦ POLICY PLAYGROUND · V5.1</span><button type="button" class="themebtn" id="theme" aria-label="切換明暗主題">☾</button></div><div id="app"></div></main>
 <script>
 const CATS=["兩岸與國防","能源與經濟","憲政與國會","社會與民生","政黨與治理"];
 const P=[["green","民進黨（綠）","--g"],["blue","國民黨（藍）","--b"],["white","民眾黨（白）","--w"]];
 const SC=[["非常不同意",-2],["不同意",-1],["中立",0],["同意",1],["非常同意",2]];
-const Q=[
-["Q01",0,"台灣應堅持「中華民國與中華人民共和國互不隸屬」的立場，不接受任何政治前提進行兩岸對話。",2,-1,0],
-["Q02",0,"重啟「九二共識」作為兩岸官方溝通的政治基礎，是降低台海軍事衝突風險的務實做法。",-2,2,-1],
-["Q03",0,"面對兩岸關係，應以「兩岸一家親」或務實交流取代意識形態對抗，避免被統獨框架綁架。",-2,1,2],
-["Q04",0,"台灣應持續大幅提高國防預算與對美軍購以強化嚇阻力，而非寄望於兩岸簽署和平協議。",2,-1,0],
-["Q05",1,"台灣應堅守「非核家園」目標，全力發展再生能源（光電、風電），不應讓現有核電廠延役或重啟核四。",2,-2,-2],
-["Q06",1,"為了確保高科技產業供電穩定與電價平穩，台灣應讓現有核電廠延役，並評估重啟核四。",-2,2,1],
-["Q07",1,"台灣應採取「以核養綠」的過渡策略，將核能作為穩定基載電力，同時逐步提升再生能源比例。",-1,1,2],
-["Q08",1,"政府應嚴格遵守財政紀律，大幅限制「特別預算」常態化編列，避免債留子孫。",-2,0,2],
-["Q09",2,"立法院應擁有更強大的「調查權」與「聽證權」（含藐視國會相關罰則），才能有效制衡行政權。",-2,2,2],
-["Q10",2,"國會修法若涉及憲政分權爭議，應完全尊重憲法法庭（大法官）的違憲審查判決，不應質疑其正當性。",2,-2,-1],
-["Q11",2,"總統應常態性赴立法院進行「國情報告」，並接受立法委員的即時詢答。",-2,2,2],
-["Q12",2,"台灣應推動憲政改革，廢除監察院與考試院，將體制轉型為「三權分立」。",1,-2,2],
-["Q13",3,"解決高房價問題，應優先透過大幅調高「囤房稅」與廣建社會住宅，而非僅靠購屋貸款補貼（如新青安）。",-1,1,2],
-["Q14",3,"面對已判死刑定讞的重大罪犯，政府應依法執行，不應透過提高釋憲門檻形成「實質廢死」。",-1,2,1],
-["Q15",3,"政府應將中國大陸配偶取得台灣身分證的年限從 6 年縮短為 4 年，以比照其他外籍配偶的平權標準。",-2,2,1],
-["Q16",3,"政府應持續推動轉型正義（如中正紀念堂轉型或移除威權時期象徵），以深化台灣的民主價值。",2,-2,0],
-["Q17",4,"打破「藍綠兩黨輪流執政」的政治結構，建立強大的第三勢力，比單純的政黨輪替更重要。",-2,-2,2],
-["Q18",4,"為了防範境外勢力滲透，政府應對與中國大陸有密切往來的政黨、媒體與意見領袖，建立更嚴格的國安審查機制。",2,-2,-1],
-["Q19",4,"台灣應推動「不在籍投票」或「移轉投票」，以保障外地工作與就學民眾的憲法投票權。",-1,2,2],
-["Q20",4,"台灣的司法體系與媒體環境目前缺乏足夠的獨立性與公信力，需要進行徹底的結構性改革。",-2,1,2],
-["Q21",0,"台灣應加強關鍵基礎設施的民防與災害應變訓練。",0,0,0],
-["Q22",0,"兩岸應優先建立海空意外事件的危機通報管道。",0,0,0],
-["Q23",0,"國防採購應定期公開可公開的成本與執行進度。",0,0,0],
-["Q24",0,"政府應推動供應鏈多元化，降低對單一市場的依賴。",0,0,0],
-["Q25",1,"電力政策應同時公開各種能源的成本、碳排與供電風險。",0,0,0],
-["Q26",1,"政府應優先投資電網韌性、儲能與節能。",0,0,0],
-["Q27",1,"碳費收入應部分用於協助受影響的勞工與中小企業。",0,0,0],
-["Q28",1,"重大公共投資應公布長期成本效益評估。",0,0,0],
-["Q29",2,"重大法案應保留充分的公開審議及社會參與時間。",0,0,0],
-["Q30",2,"行政與立法機關之間的權限爭議應有明確的解決程序。",0,0,0],
-["Q31",2,"政治獻金及利益衝突資訊應更容易被公眾查閱。",0,0,0],
-["Q32",2,"選舉制度改革應兼顧代表性與政府運作效率。",0,0,0],
-["Q33",3,"政府應增加長期照顧與托育服務的公共投入。",0,0,0],
-["Q34",3,"租屋市場應提高租金與契約資訊的透明度。",0,0,0],
-["Q35",3,"最低工資調整應同時考量物價與產業承受能力。",0,0,0],
-["Q36",3,"政府應改善偏鄉醫療與交通服務。",0,0,0],
-["Q37",4,"政府採購資料應以可供公眾分析的格式公開。",0,0,0],
-["Q38",4,"政府使用人工智慧進行行政決策時應提供申訴管道。",0,0,0],
-["Q39",4,"公共政策應定期接受獨立成效評估。",0,0,0],
-["Q40",4,"打擊不實資訊的制度應兼顧言論自由及正當程序。",0,0,0],
-["Q41",0,"政府應提高後備軍人的訓練頻率，並提供相應的工作保障。",0,0,0],
-["Q42",0,"台灣應優先發展自主國防產業，即使短期成本較高。",0,0,0],
-["Q43",0,"政府應擴大與其他民主國家的非軍事外交合作。",0,0,0],
-["Q44",0,"兩岸民間文化交流應與官方政治談判分開處理。",0,0,0],
-["Q45",0,"涉及國家安全的外國投資應接受較嚴格的審查。",0,0,0],
-["Q46",0,"政府應增加海巡資源，以處理海上救援及執法需求。",0,0,0],
-["Q47",0,"台灣應定期檢討兵役制度是否符合人口與國防需求。",0,0,0],
-["Q48",0,"政府應擴大外語人才培訓，以支持國際交流。",0,0,0],
-["Q49",0,"重要通訊網路應具備離線備援及緊急恢復能力。",0,0,0],
-["Q50",0,"政府應公開國家安全政策的非機密風險評估。",0,0,0],
-["Q51",0,"兩岸學術交流應在明確的研究安全規範下持續進行。",0,0,0],
-["Q52",0,"政府應增加外交援助計畫的透明度與成效評估。",0,0,0],
-["Q53",1,"住宅用電價格應依用電量採取更明顯的級距差異。",0,0,0],
-["Q54",1,"大型工業用戶應承擔更多電力基礎建設成本。",0,0,0],
-["Q55",1,"政府應提高研發補助中對中小企業的資源比重。",0,0,0],
-["Q56",1,"政府應逐步減少對高碳排產業的補貼。",0,0,0],
-["Q57",1,"公共運輸投資應優先於新增私人汽車道路容量。",0,0,0],
-["Q58",1,"政府應建立更完整的農業氣候風險保險制度。",0,0,0],
-["Q59",1,"國營事業的經營績效與政策性支出應分開揭露。",0,0,0],
-["Q60",1,"政府應提高循環經濟及產品維修再利用的政策誘因。",0,0,0],
-["Q61",1,"電力市場應允許更多民間業者參與，但維持公共監管。",0,0,0],
-["Q62",1,"政府應優先透過職業訓練協助受自動化影響的勞工。",0,0,0],
-["Q63",1,"大型開發案應評估對地方水資源的長期影響。",0,0,0],
-["Q64",1,"政府應對重大產業補貼訂定明確的退場條件。",0,0,0],
-["Q65",2,"公民投票提案應附上獨立的財政及法律影響說明。",0,0,0],
-["Q66",2,"立法院委員會應更完整公開會議紀錄與表決資訊。",0,0,0],
-["Q67",2,"重大公職人員任命應有公開且明確的資格審查程序。",0,0,0],
-["Q68",2,"地方政府應有更大的預算自主權，並負相應的財政責任。",0,0,0],
-["Q69",2,"選區劃分應由獨立機制定期檢討。",0,0,0],
-["Q70",2,"政府應定期檢視緊急權力的適用期限與監督機制。",0,0,0],
-["Q71",2,"修憲前應增加公民審議及跨黨派協商的機會。",0,0,0],
-["Q72",2,"立法提案應公開可能受影響的群體與政策成本。",0,0,0],
-["Q73",2,"公職人員的利益迴避規範應涵蓋卸任後的相關職務。",0,0,0],
-["Q74",2,"中央與地方權限重疊的公共服務應建立協調機制。",0,0,0],
-["Q75",2,"選舉政見應鼓勵附上財源及執行可行性說明。",0,0,0],
-["Q76",2,"國會黨團協商的過程應以公開為原則，並明定例外。",0,0,0],
-["Q77",3,"政府應擴大對低收入家庭的租金及基本生活支持。",0,0,0],
-["Q78",3,"健保資源應優先改善急重症及偏遠地區照護。",0,0,0],
-["Q79",3,"公共托育服務應提供更多非典型工時的照顧選擇。",0,0,0],
-["Q80",3,"政府應提供照顧家庭成員者更多喘息及就業支持。",0,0,0],
-["Q81",3,"校園應增加心理健康服務與輔導人力。",0,0,0],
-["Q82",3,"政府應加強保障平台工作者的勞動權益。",0,0,0],
-["Q83",3,"都市更新應兼顧原住戶的居住權與安置需求。",0,0,0],
-["Q84",3,"大眾運輸應優先改善身心障礙者及高齡者的可近性。",0,0,0],
-["Q85",3,"政府應擴大對新住民的語言及公共服務協助。",0,0,0],
-["Q86",3,"公共住宅政策應納入青年與單身者的居住需求。",0,0,0],
-["Q87",3,"政府應建立更完善的食物浪費減量及剩食媒合制度。",0,0,0],
-["Q88",3,"政府應改善偏鄉學生取得數位學習資源的機會。",0,0,0],
-["Q89",4,"公共機關應定期公布個人資料保護與資安稽核結果。",0,0,0],
-["Q90",4,"政府的數位公共服務應保留非數位替代管道。",0,0,0],
-["Q91",4,"政府應建立更便利的公民陳情進度查詢機制。",0,0,0],
-["Q92",4,"政黨應主動揭露主要政策的財源與預期影響。",0,0,0],
-["Q93",4,"政府應提供吹哨者更明確的法律與職場保障。",0,0,0],
-["Q94",4,"公共媒體的治理應有防止政治干預的制度設計。",0,0,0],
-["Q95",4,"政府應在採用新科技前評估對隱私及公平性的影響。",0,0,0],
-["Q96",4,"重大公共工程的變更設計及追加預算應公開說明。",0,0,0],
-["Q97",4,"地方政府應擴大參與式預算的試辦與評估。",0,0,0],
-["Q98",4,"政府應提供更容易理解的預算與決算摘要。",0,0,0],
-["Q99",4,"公部門委外服務應建立可供查閱的品質評估指標。",0,0,0],
-["Q100",4,"政府應定期檢討行政程序中不必要的申請文件。",0,0,0]
-];
-const VERDICT={
-green:"您的作答與民進黨（綠）的政策立場重疊度最高，較重視主權對等、國防嚇阻、非核與轉型正義等議題。",
-blue:"您的作答與國民黨（藍）的政策立場重疊度最高，較重視兩岸對話、供電穩定（含核能）、國會監督與民生務實等議題。",
-white:"您的作答與民眾黨（白）的政策立場重疊度最高，較重視跳脫藍綠對立、財政紀律、制度改革與務實治理等議題。"};
+const Q=[["Q01",0,"兩岸政策應以維持現狀為目標。",1,1,1],["Q02",0,"應以符合中華民國憲法的九二共識作為兩岸對話基礎。",-1,1,null],["Q03",0,"兩岸民間交流應在不預設政治結論的情況下進行。",null,null,null],["Q04",0,"台灣應提高國防預算占國內生產毛額（GDP）的比例。",1,1,1],["Q05",1,"如果核安及核廢料問題能妥善解決，政府不應排除核能選項。",1,1,1],["Q06",1,"政府應在安全審查後評估核二、核三延長運轉。",null,1,1],["Q07",1,"政府應在確認安全條件後重啟核四。",null,1,null],["Q08",1,"政府應限制以特別預算支應可預期的常態性支出。",null,null,null],["Q09",2,"立法院調查權應受調查目的、事項與範圍限制，並尊重其他機關的憲法職權。",1,1,1],["Q10",2,"立法院行使人事同意權時應採記名投票。",null,1,1],["Q11",2,"法律應要求總統定期赴立法院國情報告，並即時回答立委口頭提問。",-1,1,1],["Q12",2,"應透過修憲廢除考試院與監察院，改採三權分立。",null,-1,1],["Q13",3,"政府應持續增加社會住宅供給。",1,1,1],["Q14",3,"都市整體開發計畫應納入取得社會住宅的機制。",1,1,1],["Q15",3,"社會住宅營運制度應以地方政府為主、中央為輔。",null,1,1],["Q16",3,"政府應繼續處理威權時期公共象徵的轉型問題。",null,null,null],["Q17",4,"政府應恢復特偵組以處理重大貪腐案件。",null,1,-1],["Q18",4,"政府應依具體安全風險訂定境外政治資金透明規範。",null,null,null],["Q19",4,"不在籍投票應先從全國性公投開始，而非同步適用所有選舉。",1,-1,null],["Q20",4,"政府應強化個人資料保護與權利救濟制度。",1,1,1],["Q21",0,"台灣應加強關鍵基礎設施的民防與災害應變訓練。",null,null,null],["Q22",0,"兩岸應優先建立海空意外事件的危機通報管道。",null,null,null],["Q23",0,"國防採購應定期公開可公開的成本與執行進度。",null,null,null],["Q24",0,"政府應推動供應鏈多元化，降低對單一市場的依賴。",null,null,null],["Q25",1,"電力政策應同時公開各種能源的成本、碳排與供電風險。",null,null,null],["Q26",1,"政府應優先投資電網韌性、儲能與節能。",null,null,null],["Q27",1,"碳費收入應部分用於協助受影響的勞工與中小企業。",null,null,null],["Q28",1,"重大公共投資應公布長期成本效益評估。",null,null,null],["Q29",2,"重大法案應保留充分的公開審議及社會參與時間。",null,null,null],["Q30",2,"行政與立法機關之間的權限爭議應有明確的解決程序。",null,null,null],["Q31",2,"政治獻金及利益衝突資訊應更容易被公眾查閱。",null,null,null],["Q32",2,"選舉制度改革應兼顧代表性與政府運作效率。",null,null,null],["Q33",3,"政府應增加長期照顧與托育服務的公共投入。",null,null,null],["Q34",3,"租屋市場應提高租金與契約資訊的透明度。",null,null,null],["Q35",3,"最低工資調整應同時考量物價與產業承受能力。",null,null,null],["Q36",3,"政府應改善偏鄉醫療與交通服務。",null,null,null],["Q37",4,"政府採購資料應以可供公眾分析的格式公開。",null,null,null],["Q38",4,"政府使用人工智慧進行行政決策時應提供申訴管道。",null,null,null],["Q39",4,"公共政策應定期接受獨立成效評估。",null,null,null],["Q40",4,"打擊不實資訊的制度應兼顧言論自由及正當程序。",null,null,null],["Q41",0,"政府應提高後備軍人的訓練頻率，並提供相應的工作保障。",null,null,null],["Q42",0,"台灣應優先發展自主國防產業，即使短期成本較高。",null,null,null],["Q43",0,"政府應擴大與其他民主國家的非軍事外交合作。",null,null,null],["Q44",0,"兩岸民間文化交流應與官方政治談判分開處理。",null,null,null],["Q45",0,"涉及國家安全的外國投資應接受較嚴格的審查。",null,null,null],["Q46",0,"政府應增加海巡資源，以處理海上救援及執法需求。",null,null,null],["Q47",0,"台灣應定期檢討兵役制度是否符合人口與國防需求。",null,null,null],["Q48",0,"政府應擴大外語人才培訓，以支持國際交流。",null,null,null],["Q49",0,"重要通訊網路應具備離線備援及緊急恢復能力。",null,null,null],["Q50",0,"政府應公開國家安全政策的非機密風險評估。",null,null,null],["Q51",0,"兩岸學術交流應在明確的研究安全規範下持續進行。",null,null,null],["Q52",0,"政府應增加外交援助計畫的透明度與成效評估。",null,null,null],["Q53",1,"住宅用電價格應依用電量採取更明顯的級距差異。",null,null,null],["Q54",1,"大型工業用戶應承擔更多電力基礎建設成本。",null,null,null],["Q55",1,"政府應提高研發補助中對中小企業的資源比重。",null,null,null],["Q56",1,"政府應逐步減少對高碳排產業的補貼。",null,null,null],["Q57",1,"公共運輸投資應優先於新增私人汽車道路容量。",null,null,null],["Q58",1,"政府應建立更完整的農業氣候風險保險制度。",null,null,null],["Q59",1,"國營事業的經營績效與政策性支出應分開揭露。",null,null,null],["Q60",1,"政府應提高循環經濟及產品維修再利用的政策誘因。",null,null,null],["Q61",1,"電力市場應允許更多民間業者參與，但維持公共監管。",null,null,null],["Q62",1,"政府應優先透過職業訓練協助受自動化影響的勞工。",null,null,null],["Q63",1,"大型開發案應評估對地方水資源的長期影響。",null,null,null],["Q64",1,"政府應對重大產業補貼訂定明確的退場條件。",null,null,null],["Q65",2,"公民投票提案應附上獨立的財政及法律影響說明。",null,null,null],["Q66",2,"立法院委員會應更完整公開會議紀錄與表決資訊。",null,null,null],["Q67",2,"重大公職人員任命應有公開且明確的資格審查程序。",null,null,null],["Q68",2,"地方政府應有更大的預算自主權，並負相應的財政責任。",null,null,null],["Q69",2,"選區劃分應由獨立機制定期檢討。",null,null,null],["Q70",2,"政府應定期檢視緊急權力的適用期限與監督機制。",null,null,null],["Q71",2,"修憲前應增加公民審議及跨黨派協商的機會。",null,null,null],["Q72",2,"立法提案應公開可能受影響的群體與政策成本。",null,null,null],["Q73",2,"公職人員的利益迴避規範應涵蓋卸任後的相關職務。",null,null,null],["Q74",2,"中央與地方權限重疊的公共服務應建立協調機制。",null,null,null],["Q75",2,"選舉政見應鼓勵附上財源及執行可行性說明。",null,null,null],["Q76",2,"國會黨團協商的過程應以公開為原則，並明定例外。",null,null,null],["Q77",3,"政府應擴大對低收入家庭的租金及基本生活支持。",null,null,null],["Q78",3,"健保資源應優先改善急重症及偏遠地區照護。",null,null,null],["Q79",3,"公共托育服務應提供更多非典型工時的照顧選擇。",null,null,null],["Q80",3,"政府應提供照顧家庭成員者更多喘息及就業支持。",null,null,null],["Q81",3,"校園應增加心理健康服務與輔導人力。",null,null,null],["Q82",3,"政府應加強保障平台工作者的勞動權益。",null,null,null],["Q83",3,"都市更新應兼顧原住戶的居住權與安置需求。",null,null,null],["Q84",3,"大眾運輸應優先改善身心障礙者及高齡者的可近性。",null,null,null],["Q85",3,"政府應擴大對新住民的語言及公共服務協助。",null,null,null],["Q86",3,"公共住宅政策應納入青年與單身者的居住需求。",null,null,null],["Q87",3,"政府應建立更完善的食物浪費減量及剩食媒合制度。",null,null,null],["Q88",3,"政府應改善偏鄉學生取得數位學習資源的機會。",null,null,null],["Q89",4,"公共機關應定期公布個人資料保護與資安稽核結果。",null,null,null],["Q90",4,"政府的數位公共服務應保留非數位替代管道。",null,null,null],["Q91",4,"政府應建立更便利的公民陳情進度查詢機制。",null,null,null],["Q92",4,"政黨應主動揭露主要政策的財源與預期影響。",null,null,null],["Q93",4,"政府應提供吹哨者更明確的法律與職場保障。",null,null,null],["Q94",4,"公共媒體的治理應有防止政治干預的制度設計。",null,null,null],["Q95",4,"政府應在採用新科技前評估對隱私及公平性的影響。",null,null,null],["Q96",4,"重大公共工程的變更設計及追加預算應公開說明。",null,null,null],["Q97",4,"地方政府應擴大參與式預算的試辦與評估。",null,null,null],["Q98",4,"政府應提供更容易理解的預算與決算摘要。",null,null,null],["Q99",4,"公部門委外服務應建立可供查閱的品質評估指標。",null,null,null],["Q100",4,"政府應定期檢討行政程序中不必要的申請文件。",null,null,null]];
+const SOURCES={"defense":["報導者：三組競選總部書面政見・兩岸國防","2024-01-09","https://www.twreporter.org/a/2024-election-presidential-candidates-policies-diplomatic-national-defense"],"ivoter":["iVoter：2024選舉政黨立場及來源整理","2023-11-14","https://ivoter.tw/legislator_position_summary.php"],"energy":["中央社：2024總統大選七大政見比較","2024-01-11","https://www.cna.com.tw/news/aipl/202312135002.aspx"],"housing":["OURs／住盟：候選人確認之社宅回覆","2023-10-11","https://ours.org.tw/2023/10/11/socialhousing_2024president_election/"],"congress":["中央社：國會職權修法條文比較","2024-07-04","https://www.cna.com.tw/news/aipl/202405235002.aspx"],"report":["中央社：國會修法攻防","2024-07-03","https://www.cna.com.tw/news/aipl/202405175005.aspx"],"branches":["中央社：三權分立及特偵組主張","2024-07-04","https://www.cna.com.tw/news/aipl/202405290207.aspx"],"vote":["中央社：不在籍投票範圍主張","2024-02-22","https://www.cna.com.tw/news/aipl/202402220334.aspx"],"privacy":["報導者：三組競選總部書面政見・個資人權","2024-01-09","https://www.twreporter.org/a/2024-election-presidential-candidates-policies-human-rights"]};
+const EVIDENCE={"Q01":{"sources":["defense"],"note":"三個競選陣營方向一致，手段不同。"},"Q02":{"sources":["ivoter"],"note":"賴反對九二共識，侯支持合憲版本，柯對精確表述未核實。"},"Q04":{"sources":["defense"],"note":"三陣營均支持提高占比。"},"Q05":{"sources":["energy"],"note":"三組候選人皆保留有條件的核能選項。"},"Q06":{"sources":["energy"],"note":"侯、柯主張延役；賴對此具體方案未核實。"},"Q07":{"sources":["energy"],"note":"侯提出重啟；柯提出體檢，不能等同承諾重啟。"},"Q09":{"sources":["congress"],"note":"2024年相關限制由綠方提出並無異議通過。"},"Q10":{"sources":["congress"],"note":"藍白版本支持記名；綠方未核實。"},"Q11":{"sources":["report","congress"],"note":"2024年藍白共同推動，綠方反對即時詢答的合憲性；此為當時修法立場，非現行法律判斷。"},"Q12":{"sources":["branches"],"note":"國民黨表示長期主張五權分立；民眾黨主張廢考監；綠方未核實。"},"Q13":{"sources":["housing"],"note":"三方均承諾持續興辦。"},"Q14":{"sources":["housing"],"note":"三方認同利用開發或都市計畫機制取得社宅。"},"Q15":{"sources":["housing"],"note":"侯、柯贊同；賴未明確回答。"},"Q17":{"sources":["ivoter","branches"],"note":"侯曾提出設立，柯於2024年表示反對；綠方未核實。"},"Q19":{"sources":["vote"],"note":"2024年行政院通過公投先行草案，國民黨主張適用所有投票；白方未核實。"},"Q20":{"sources":["privacy"],"note":"三個競選陣營皆提出個資保護措施，制度細節不同。"}};
 const $=s=>document.querySelector(s),app=$("#app");
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let ans=Array(Q.length).fill(null),idx=0,chart=null,res=null,order=[],locked=false,screen='home',transitionTimer=0,acceptAfter=0;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const PER_CAT=5, CORE_PER_CAT=3, TOTAL=PER_CAT*CATS.length;
-const weighted=i=>Q[i].slice(3,6).some(w=>w!==0);
+const PER_CAT=5, TOTAL=PER_CAT*CATS.length, UNKNOWN="unknown";
+const weighted=i=>Q[i].slice(3,6).some(Number.isFinite);
+const common=i=>Q[i].slice(3,6).every(Number.isFinite);
+const distinct=i=>common(i)&&new Set(Q[i].slice(3,6)).size>1;
 function buildOrder(){
  const groups=CATS.map((_,c)=>{
-  const indices=Q.map((q,i)=>q[1]===c?i:-1).filter(i=>i>=0);
-  const core=shuffle(indices.filter(weighted)).slice(0,CORE_PER_CAT);
-  const general=shuffle(indices.filter(i=>!weighted(i))).slice(0,PER_CAT-CORE_PER_CAT);
-  return shuffle([...core,...general]);
+  const pool=Q.map((q,i)=>q[1]===c?i:-1).filter(i=>i>=0);
+  const selected=[...shuffle(pool.filter(common)),...shuffle(pool.filter(i=>weighted(i)&&!common(i)))].slice(0,3);
+  return shuffle([...selected,...shuffle(pool.filter(i=>!selected.includes(i))).slice(0,PER_CAT-selected.length)]);
  });
- const out=[];for(let round=0;round<PER_CAT;round++)for(const c of shuffle(CATS.map((_,i)=>i)))out.push(groups[c][round]);
- return out;
+ const out=[];for(let round=0;round<PER_CAT;round++)for(const c of shuffle(CATS.map((_,i)=>i)))out.push(groups[c][round]);return out;
 }
 function answeredCount(){return order.filter(i=>ans[i]!==null).length}
 function responseStats(list){
- const out={agree:0,neutral:0,disagree:0};
- list.forEach(i=>{if(ans[i]>0)out.agree++;else if(ans[i]<0)out.disagree++;else if(ans[i]===0)out.neutral++});
- return out;
+ const out={agree:0,neutral:0,disagree:0,unknown:0,skipped:0};
+ list.forEach(i=>{const a=ans[i];if(a===UNKNOWN)out.unknown++;else if(a===null)out.skipped++;else if(a>0)out.agree++;else if(a<0)out.disagree++;else if(a===0)out.neutral++});return out;
 }
-
-
 function calc(list){
-  const out={};
-  P.forEach(([k],j)=>{
-    let s=0,m=0;
-    list.forEach(i=>{if(ans[i]===null||ans[i]===undefined)return;s+=ans[i]*Q[i][3+j];m+=2*Math.abs(Q[i][3+j]);});
-    out[k]=m?(s+m)/(2*m)*100:50;
-  });
-  return out;
+ const eligible=list.filter(i=>common(i)&&Number.isFinite(ans[i]));
+ const out={};P.forEach(([k],j)=>{out[k]=eligible.length?eligible.reduce((sum,i)=>sum+(1-Math.abs(ans[i]/2-Q[i][j+3])/2)*100,0)/eligible.length:null});return out;
 }
 function compute(){
-  const all=order.filter(i=>ans[i]!==null),match=calc(all),sum=match.green+match.blue+match.white;
-  const comp={};P.forEach(([k])=>comp[k]=sum>0?match[k]/sum*100:100/P.length);
-  const dims=CATS.map((_,c)=>calc(all.filter(i=>Q[i][1]===c)));
-  const rank=P.map(p=>p[0]).sort((a,b)=>comp[b]-comp[a]);
-  let text=comp[rank[0]]-comp[rank[2]]<0.01?"三黨的估算成分相同，無法區分最高契合者。":comp[rank[0]]-comp[rank[1]]<0.01?"依原始權重，"+name(rank[0])+"與"+name(rank[1])+"並列最高契合度。":"在本次抽取的原始計分題中，"+name(rank[0])+"的權重契合度最高（"+f(match[rank[0]])+"）。";
-  if(comp[rank[0]]-comp[rank[1]]>=0.01&&comp[rank[0]]-comp[rank[1]]<5)text+="與"+name(rank[1])+"的估算比例相差不到 5 個百分點。";
-  text+="結果依本次抽到的原始權重估算，不代表政黨認同、投票建議或任何政黨的完整立場。不同抽題可能產生不同分數。";
-  res={match,comp,dims,rank,text,stats:responseStats(all),coreCount:all.filter(weighted).length,byCat:CATS.map((_,c)=>responseStats(all.filter(i=>Q[i][1]===c)))};
+ const valid=order.filter(i=>common(i)&&Number.isFinite(ans[i])),differing=valid.filter(distinct).length;
+ const enough=valid.length>=4&&new Set(valid.map(i=>Q[i][1])).size>=2&&differing>=1;
+ const match=calc(order),sum=P.reduce((s,[k])=>s+(match[k]||0),0),comp={};
+ P.forEach(([k])=>comp[k]=enough&&sum>0?match[k]/sum*100:null);
+ const dims=CATS.map((_,c)=>calc(order.filter(i=>Q[i][1]===c))),coverage=CATS.map((_,c)=>valid.filter(i=>Q[i][1]===c).length);
+ let text=enough?"本次可共同比較 "+valid.length+" 題，包含 "+differing+" 題三方立場有差異。":"共同有效題目或立場差異不足，不顯示相對比例。";
+ text+="此為2023–2024年公開政策資料的描述性比較，不是當前政黨立場、政治身分判定或投票建議。";
+ res={match,comp,dims,text,enough,coverage,commonCount:valid.length,differing,stats:responseStats(order),coreCount:order.filter(weighted).length,byCat:CATS.map((_,c)=>responseStats(order.filter(i=>Q[i][1]===c)))};
 }
 const name=k=>P.find(p=>p[0]===k)[1];
 const col=k=>css(P.find(p=>p[0]===k)[2]);
-const f=n=>n.toFixed(1)+"%";
-
-
+const f=n=>Number.isFinite(n)?n.toFixed(1)+"%":"—";
+const answerLabel=a=>a===null?"未作答":a===UNKNOWN?"不了解／未形成意見":SC.find(x=>x[1]===a)?.[0]||"未作答";
+const STORAGE="policy-playground-v5.1";
+let saveEnabled=false;
+function validDraft(d,now=Date.now()){
+ return !!(d&&d.version===1&&Number.isFinite(d.updated)&&now>=d.updated&&now-d.updated<=86400000&&Array.isArray(d.order)&&d.order.length===TOTAL&&new Set(d.order).size===TOTAL&&d.order.every(i=>Number.isInteger(i)&&i>=0&&i<Q.length)&&CATS.every((_,c)=>d.order.filter(i=>Q[i][1]===c).length===PER_CAT)&&Array.isArray(d.ans)&&d.ans.length===Q.length&&d.ans.every(a=>a===null||a===UNKNOWN||SC.some(x=>x[1]===a))&&Number.isInteger(d.idx)&&d.idx>=0&&d.idx<TOTAL);
+}
+function readDraft(){try{const raw=localStorage.getItem(STORAGE);if(!raw)return null;const d=JSON.parse(raw);if(!validDraft(d)){localStorage.removeItem(STORAGE);return null}return d}catch(e){return null}}
+function clearDraft(){try{localStorage.removeItem(STORAGE)}catch(e){}}
+function saveDraft(){if(!saveEnabled)return;try{localStorage.setItem(STORAGE,JSON.stringify({version:1,order,ans,idx,updated:Date.now()}))}catch(e){saveEnabled=false;const el=$("#save-status");if(el)el.textContent="本機暫存不可用，請勿重新整理。"}}
+function evidenceHTML(i){
+ const e=EVIDENCE[Q[i][0]];if(!e)return '<span class="mute">一般政策題，尚無可核實的對應立場。</span>';
+ const stance=Q[i].slice(3,6).map((v,j)=>name(P[j][0])+"："+(v===null?"未核實":v===1?"支持":v===-1?"反對":"中立")).join("｜");
+ return '<div class="evidence"><p>'+stance+'</p><p class="mute">'+e.note+'</p>'+e.sources.map(k=>{const s=SOURCES[k];return '<a href="'+s[2]+'" target="_blank" rel="noopener noreferrer">'+s[0]+' · '+s[1]+' ↗</a>'}).join("<br>")+'</div>';
+}
 const reduced=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const iconPaths=['<path d="M12 3 21 7v5c0 5-3.5 7.5-9 10-5.5-2.5-9-5-9-10V7z"/>','<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>','<path d="M3 9h18L12 3zM5 11v7m7-7v7m7-7v7M3 21h18"/>','<path d="m3 11 9-8 9 8M5 10v11h14V10m-10 11v-6h6v6"/>','<path d="M12 3v18M3 12h18m-15-6 12 12M18 6 6 18"/>'];
 const svgIcon=p=>'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
@@ -411,7 +324,7 @@ let layoutWidth=0;
 window.addEventListener("resize",()=>{const w=document.documentElement.clientWidth;if(w!==layoutWidth){layoutWidth=w;reserveQuestionSpace()}},{passive:true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{measuredWidth=0;measuredHeight=0;reserveQuestionSpace()});
 function syncTheme(){const dark=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);$("#theme").innerHTML=svgIcon(dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>':'<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 9 9 0 1 0 20.5 14z"/>');$("#theme").setAttribute("aria-label",dark?"切換淺色模式":"切換深色模式")}
-$("#theme").onclick=()=>{const dark=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"light":"dark";syncTheme();if(chart&&res){chart.options.scales.r.ticks.color=css("--mute");chart.options.scales.r.grid.color=css("--line");chart.options.scales.r.angleLines.color=css("--line");chart.options.scales.r.pointLabels.color=css("--ink");chart.options.plugins.legend.labels.color=css("--ink");chart.data.datasets.forEach((d,i)=>{d.borderColor=col(P[i][0]);d.backgroundColor=d.borderColor+"22";d.pointBackgroundColor=d.borderColor});chart.update("none")}};
+$("#theme").onclick=()=>{const dark=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"light":"dark";syncTheme();if(chart&&res){chart.options.scales.r.ticks.color=css("--mute");chart.options.scales.r.grid.color=css("--line");chart.options.scales.r.angleLines.color=css("--line");chart.options.scales.r.pointLabels.color=css("--ink");chart.options.plugins.legend.labels.color=css("--ink");chart.data.datasets.forEach((d,i)=>{d.borderColor=col(P[i][0]);d.backgroundColor=d.borderColor+"22";d.pointBackgroundColor=d.borderColor});chart.update("none")}if(screen==="result")prepareExport()};
 syncTheme();
 function face(v){
  const expressions={
@@ -428,70 +341,61 @@ function home(){
  releaseExport();
  clearTimeout(transitionTimer);screen="home";locked=false;acceptAfter=0;res=null;
  if(chart){chart.destroy();chart=null}
- app.innerHTML='<section class="shell homehero"><div class="heroart"><svg class="mascot" viewBox="0 0 220 155" aria-hidden="true"><g class="float"><path d="M51 26q-15 0-15 15v24q0 15 15 15h20l13 13-2-13h15q15 0 15-15V41q0-15-15-15Z" fill="#f8c6dc" stroke="#7654c7" stroke-width="3"/><path d="M128 15q-14 0-14 14v28q0 14 14 14h10l-2 12 15-12h19q14 0 14-14V29q0-14-14-14Z" fill="#d7e9ff" stroke="#7654c7" stroke-width="3"/><rect x="65" y="69" width="90" height="69" rx="23" fill="#cceee0" stroke="#7654c7" stroke-width="3"/><path d="M88 93h44" stroke="#7654c7" stroke-width="4" stroke-linecap="round"/><path d="M100 106q10 12 20 0" fill="none" stroke="#7654c7" stroke-width="3" stroke-linecap="round"/><circle cx="85" cy="112" r="5" fill="#f8b9d0"/><circle cx="135" cy="112" r="5" fill="#f8b9d0"/><path d="M54 51h39M130 40h38M130 50h25" stroke="#7654c7" stroke-width="3" stroke-linecap="round"/><path d="M13 95l5-10 5 10 10 4-10 5-5 10-5-10-10-5Z" fill="#f6c86e"/><path d="M191 97l4-8 4 8 8 4-8 4-4 8-4-8-8-4Z" fill="#f6c86e"/></g></svg></div><div class="eyebrow">你的觀點，值得被看見 ✦</div><h1>台灣政黨<br><span class="highlight">光譜成分測驗</span></h1><p>從 100 題政策題庫隨機抽出 25 題，探索自己的觀點，完成五大維度綜合報告。</p><div class="tiles"><div class="tile"><strong>100</strong><small>題庫總量</small></div><div class="tile"><strong>25</strong><small>本次抽題</small></div><div class="tile"><strong>4–5</strong><small>分鐘</small></div></div><button class="btn start" id="go">開始探索 →</button><p class="mute" style="margin-top:20px">沒有標準答案，作答不會上傳或儲存。每次五大維度各抽 5 題，其中 15 題來自原始計分題、10 題為一般政策題。原始權重未經獨立查證，一般題不計入政黨分數。</p></section>';
- $("#go").onclick=()=>{ans=Array(Q.length).fill(null);order=buildOrder();idx=0;acceptAfter=performance.now()+350;quiz();window.scrollTo(0,0)};
+ app.innerHTML='<section class="shell homehero"><div class="heroart"><svg class="mascot" viewBox="0 0 220 155" aria-hidden="true"><g class="float"><path d="M51 26q-15 0-15 15v24q0 15 15 15h20l13 13-2-13h15q15 0 15-15V41q0-15-15-15Z" fill="#f8c6dc" stroke="#7654c7" stroke-width="3"/><path d="M128 15q-14 0-14 14v28q0 14 14 14h10l-2 12 15-12h19q14 0 14-14V29q0-14-14-14Z" fill="#d7e9ff" stroke="#7654c7" stroke-width="3"/><rect x="65" y="69" width="90" height="69" rx="23" fill="#cceee0" stroke="#7654c7" stroke-width="3"/><path d="M88 93h44" stroke="#7654c7" stroke-width="4" stroke-linecap="round"/><path d="M100 106q10 12 20 0" fill="none" stroke="#7654c7" stroke-width="3" stroke-linecap="round"/><circle cx="85" cy="112" r="5" fill="#f8b9d0"/><circle cx="135" cy="112" r="5" fill="#f8b9d0"/><path d="M54 51h39M130 40h38M130 50h25" stroke="#7654c7" stroke-width="3" stroke-linecap="round"/><path d="M13 95l5-10 5 10 10 4-10 5-5 10-5-10-10-5Z" fill="#f6c86e"/><path d="M191 97l4-8 4 8 8 4-8 4-4 8-4-8-8-4Z" fill="#f6c86e"/></g></svg></div><div class="eyebrow">你的觀點，值得被看見 ✦</div><h1>台灣政黨<br><span class="highlight">光譜成分測驗</span></h1><p>從 100 題政策題庫隨機抽出 25 題，探索自己的觀點，完成五大維度綜合報告。</p><div class="tiles"><div class="tile"><strong>100</strong><small>題庫總量</small></div><div class="tile"><strong>25</strong><small>本次抽題</small></div><div class="tile"><strong>4–5</strong><small>分鐘</small></div></div><label class="draft-opt"><input type="checkbox" id="save-opt">選擇性本機暫存（最多24小時；共用裝置不建議開啟）</label><button class="btn start" id="go">開始探索 →</button><div id="resume-box"></div><p class="mute" style="margin-top:20px">沒有標準答案，作答不會上傳。每次五大維度各抽 5 題。比較資料限2023–2024年；未知資料不計分。預設不儲存作答。</p></section>';
+ const draft=readDraft();
+ if(draft){$("#resume-box").innerHTML='<div class="quiznav"><button class="btn ghost" id="resume">繼續暫存測驗</button><button class="btn ghost" id="discard">刪除暫存</button></div>';$("#resume").onclick=()=>{order=draft.order;ans=draft.ans;idx=draft.idx;saveEnabled=true;quiz();window.scrollTo(0,0)};$("#discard").onclick=()=>{clearDraft();home()}}
+ $("#go").onclick=()=>{saveEnabled=$("#save-opt").checked;clearDraft();ans=Array(Q.length).fill(null);order=buildOrder();idx=0;saveDraft();quiz();window.scrollTo(0,0)};
 }
+function navHTML(){
+ return order.map((i,j)=>'<button type="button" class="'+(ans[i]!==null?'done ':'')+(ans[i]===UNKNOWN?'unknown ':'')+(j===idx?'current':'')+'" data-j="'+j+'" aria-label="第'+(j+1)+'題，'+answerLabel(ans[i])+'" '+(j===idx?'aria-current="step"':'')+'>'+(j+1)+(ans[i]===null?'':ans[i]===UNKNOWN?' ?':' ✓')+'</button>').join("");
+}
+function bindNav(){document.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{idx=Number(b.dataset.j);saveDraft();quiz();window.scrollTo(0,0)})}
 function quiz(){
- const q=Q[order[idx]];
- if(!q)return;
- locked=false;
- const done=answeredCount();
- const first=screen!=="quiz"||!$(".quiz-shell");
- screen="quiz";
+ if(!Q[order[idx]])return;
+ const first=screen!=="quiz"||!$(".quiz-shell");screen="quiz";locked=false;
  if(first){
-  app.innerHTML='<section class="shell quiz-shell"><div class="top"><span class="category" id="cat"></span><span id="counter"></span></div><div class="prog" role="progressbar" aria-label="完成進度" aria-valuemin="0" aria-valuemax="'+order.length+'"><i style="width:0%"></i></div><div class="milestones"><span>開始</span><span></span><span>報告 ✦</span></div><div class="qcaption">你對這個說法的看法是？</div><h2 class="q" id="question" tabindex="-1" aria-live="polite"></h2><div id="opts" role="group" aria-labelledby="question">'+SC.map(([t,v])=>'<button type="button" class="opt" aria-pressed="false" aria-disabled="false" data-v="'+v+'"><span class="orb" aria-hidden="true">'+face(v)+'</span><span class="optlabel">'+t+'</span><span class="mark" aria-hidden="true">'+checkIcon+'</span></button>').join("")+'</div><div class="btns"><button type="button" class="btn ghost" id="prev">← 上一題</button></div><p class="status" role="status" id="feedback"></p></section>';
-  document.querySelectorAll(".opt").forEach(b=>b.onclick=e=>answer(b,e));
-  $("#prev").onclick=()=>{if(screen!=="quiz"||locked||idx===0||performance.now()<acceptAfter)return;idx--;acceptAfter=performance.now()+250;quiz()};
+  app.innerHTML='<section class="shell quiz-shell"><div class="top"><span class="category" id="cat"></span><span id="counter"></span></div><div class="prog" role="progressbar" aria-label="完成進度" aria-valuemin="0" aria-valuemax="'+order.length+'"><i style="width:0%"></i></div><div class="milestones"><span>開始</span><span></span><span>報告 ✦</span></div><p class="qcaption">你對這個說法的看法是？</p><h2 class="q" id="question" tabindex="-1" aria-live="polite"></h2><div id="opts" role="group" aria-labelledby="question">'+SC.map(([t,v])=>'<button type="button" class="opt" data-v="'+v+'" aria-pressed="false"><span class="orb" aria-hidden="true">'+face(v)+'</span><span class="optlabel">'+t+'</span><span class="mark" aria-hidden="true">'+checkIcon+'</span></button>').join("")+'<button class="unknown-opt" type="button" id="unknown" aria-pressed="false">？ 不了解／尚未形成意見</button></div><div class="quiznav"><button class="btn ghost" id="prev">← 上一題</button><button class="btn" id="next">下一題 →</button><button class="btn ghost" id="skip">暫時跳過</button><button class="btn ghost" id="review">總覽／確認送出</button></div><p id="feedback" class="status" role="status"></p><details id="navdetails"><summary>題目導覽（可自由修改）</summary><div class="navgrid" id="navgrid"></div><p class="mute">✓ 已答　? 尚未形成意見　無符號：未答</p></details><p class="mute" id="save-status"></p><button type="button" class="btn ghost" id="forget-draft" hidden>關閉並清除本機暫存</button></section>';
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>selectAnswer(Number(b.dataset.v),b));
+  $("#unknown").onclick=()=>selectAnswer(UNKNOWN,$("#unknown"));
+  $("#prev").onclick=()=>{if(idx>0)goQuestion(idx-1)};
+  $("#next").onclick=()=>{if(idx+1<order.length)goQuestion(idx+1);else review()};
+  $("#skip").onclick=()=>{ans[order[idx]]=null;saveDraft();if(idx+1<order.length)goQuestion(idx+1);else review()};
+  $("#review").onclick=review;
+  $("#forget-draft").onclick=()=>{saveEnabled=false;clearDraft();updateSaveStatus()};
  }
- $("#cat").innerHTML=svgIcon(iconPaths[q[1]])+'<span>'+CATS[q[1]]+'</span>';
- $("#counter").textContent="第 "+(idx+1)+" / "+order.length+" 題";
- const heading=$("#question");heading.textContent=q[2];heading.classList.remove("refresh");
- requestAnimationFrame(()=>{if(screen==="quiz"&&heading.isConnected)heading.classList.add("refresh")});
- document.querySelectorAll(".opt").forEach(b=>{const selected=ans[order[idx]]===Number(b.dataset.v);b.classList.toggle("on",selected);b.setAttribute("aria-pressed",String(selected));b.setAttribute("aria-disabled","false");b.querySelectorAll(".particle").forEach(p=>p.remove())});
- $("#prev").disabled=idx===0;
- updateProgress(done);
- $("#feedback").textContent="依照你的想法回答就好。";
- reserveQuestionSpace();layoutWidth=document.documentElement.clientWidth;
+ const q=Q[order[idx]];$("#cat").innerHTML=svgIcon(iconPaths[q[1]])+'<span>'+CATS[q[1]]+'</span>';$("#counter").textContent="第 "+(idx+1)+" / "+order.length+" 題";
+ const heading=$("#question");heading.textContent=q[2];heading.classList.remove("refresh");requestAnimationFrame(()=>{if(heading.isConnected)heading.classList.add("refresh")});
+ $("#prev").disabled=idx===0;$("#next").textContent=idx===order.length-1?"確認作答 →":"下一題 →";$("#next").disabled=false;
+ $("#feedback").textContent=ans[order[idx]]===null?"選擇答案後按下一題，也可跳過。":"目前答案："+answerLabel(ans[order[idx]]);
+ refreshChoice();reserveQuestionSpace();layoutWidth=document.documentElement.clientWidth;
 }
-function updateProgress(n){const pr=$(".prog");pr.setAttribute("aria-valuenow",n);pr.firstElementChild.style.width=n/order.length*100+"%";$(".milestones span:nth-child(2)").textContent="完成 "+Math.round(n/order.length*100)+"%"}
-function answer(b,e){
- if(screen!=="quiz"||locked||performance.now()<acceptAfter)return;
- const value=Number(b.dataset.v);if(!SC.some(a=>a[1]===value))return;
- locked=true;acceptAfter=performance.now()+550;
- ans[order[idx]]=value;
- document.querySelectorAll(".opt").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b));x.setAttribute("aria-disabled","true")});
- $("#prev").disabled=true;burst(b);
- const n=answeredCount();updateProgress(n);
- $("#feedback").textContent=n===order.length?"全部完成！":n%5===0?"已完成 "+n+" 題 ✦":"已記錄你的回答 ✓";
- const current=idx;
- transitionTimer=setTimeout(()=>{
-  if(screen!=="quiz"||!locked||idx!==current)return;
-  if(idx<order.length-1){idx++;quiz();return}
-  const missing=order.findIndex(i=>ans[i]===null);
-  if(missing!==-1){idx=missing;quiz();return}
-  compute();screen="waiting";app.innerHTML='<section class="shell waiting"><div class="eyebrow">REPORT TIME</div><h1>整理你的政策報告</h1><div class="loader" aria-hidden="true"></div><p role="status">正在彙整五大維度…</p></section>';
-  window.scrollTo(0,0);
-  transitionTimer=setTimeout(()=>{if(screen==="waiting")result()},reduced()?0:500);
- },reduced()?0:420);
+function updateSaveStatus(){const s=$("#save-status"),b=$("#forget-draft");if(s)s.textContent=saveEnabled?"本機暫存已開啟（24小時內可繼續）":"未啟用本機暫存";if(b)b.hidden=!saveEnabled}
+function refreshChoice(){
+ document.querySelectorAll(".opt").forEach(b=>{const selected=ans[order[idx]]===Number(b.dataset.v);b.classList.toggle("on",selected);b.setAttribute("aria-pressed",String(selected))});
+ const u=$("#unknown"),selected=ans[order[idx]]===UNKNOWN;u.classList.toggle("on",selected);u.setAttribute("aria-pressed",String(selected));
+ const n=answeredCount(),pr=$(".prog");pr.setAttribute("aria-valuenow",n);pr.firstElementChild.style.width=n/order.length*100+"%";$(".milestones span:nth-child(2)").textContent="完成 "+Math.round(n/order.length*100)+"%";
+ $("#navgrid").innerHTML=navHTML();bindNav();updateSaveStatus();
 }
-app.addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" ")){e.preventDefault()}});
+function selectAnswer(v,b){if(screen!=="quiz"||(!SC.some(a=>a[1]===v)&&v!==UNKNOWN))return;if(ans[order[idx]]===v)return;ans[order[idx]]=v;refreshChoice();if(b.classList.contains("opt"))burst(b);$("#feedback").textContent="已選擇："+answerLabel(v)+"；可修改或下一題。";saveDraft();updateSaveStatus()}
+let navAfter=0;
+function goQuestion(j){if(performance.now()<navAfter)return;navAfter=performance.now()+250;idx=j;saveDraft();quiz()}
+function review(){
+ screen="review";const st=responseStats(order);
+ app.innerHTML='<section class="shell"><div class="eyebrow">REVIEW / 05.1</div><h1>確認你的作答</h1><p>已答 '+answeredCount()+'／25 題，其中 '+st.unknown+' 題未形成意見、'+st.skipped+' 題未答。未形成意見及未答都不納入分數。</p><div class="navgrid">'+navHTML()+'</div><p class="mute">點選題號或修改按鈕返回該題。</p>'+order.map((i,j)=>'<div class="review-row"><div><small class="mute">第 '+(j+1)+' 題 · '+CATS[Q[i][1]]+'</small><br>'+Q[i][2]+'<br><b>'+answerLabel(ans[i])+'</b></div><button data-j="'+j+'" type="button">修改</button></div>').join("")+'<div class="btns"><button class="btn ghost" id="backquiz">返回作答</button><button class="btn" id="submit">確認送出</button></div></section>';
+ bindNav();$("#backquiz").onclick=()=>{quiz();window.scrollTo(0,0)};$("#submit").onclick=()=>{if(screen!=="review")return;clearDraft();saveEnabled=false;compute();result();window.scrollTo(0,0)};window.scrollTo(0,0);
+}
+app.addEventListener("keydown",e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault()});
 app.addEventListener("dblclick",e=>{if(e.target.closest("button,.quiz-shell"))e.preventDefault()});
 function result(){
-  screen="result";locked=false;
-  const {match,comp,rank,text}=res;
-  app.innerHTML=`<header class="reporthead"><div class="seal" aria-hidden="true">✦</div><div class="eyebrow">YOUR POLICY REPORT / 04.1</div><h1>你的政策<br><span class="highlight">分析報告</span></h1><p class="mute">${order.length} 題已完成！以下為自填問卷的描述性比較，不是政黨身分判定或投票建議。</p></header>
-  <div class="card"><h2>本次作答總覽</h2><p class="mute">100 題題庫中抽出 ${order.length} 題；${res.coreCount} 題依原始權重比較，${order.length-res.coreCount} 題僅作政策偏好整理。</p><div class="tiles"><div class="tile"><strong>${res.stats.disagree}</strong><small>不同意</small></div><div class="tile"><strong>${res.stats.neutral}</strong><small>中立</small></div><div class="tile"><strong>${res.stats.agree}</strong><small>同意</small></div></div><p class="mute">作答分布描述的是對題目敘述的同意程度，不代表議題重要性。</p></div><div class="card"><h2>藍綠白成分比例</h2>
-    <div class="bar3">${P.map(([k,,c])=>`<i style="width:${comp[k]}%;background:var(${c})"></i>`).join("")}</div>
-    <div class="legend">${P.map(([k,n,c])=>`<span><i class="dot" style="background:var(${c})"></i>${n} ${f(comp[k])}</span>`).join("")}</div></div>
-  <div class="card"><h2>立場契合度</h2>${P.map(([k,n,c])=>`<div class="row"><span>${n}</span><div class="track"><i style="width:${match[k]}%;background:var(${c})"></i></div><b>${f(match[k])}</b></div>`).join("")}</div>
-  <div class="card"><h2>五大維度契合度</h2><div class="cv"><canvas id="radar" role="img" aria-label="五大維度雷達圖"></canvas></div></div>
-  <div class="card"><h2>各維度詳細比較</h2><p class="mute">每個維度 5 題，其中 3 題納入既有政黨權重。</p>${CATS.map((cat,i)=>`<div class="dim"><h3>${cat}</h3><p class="mute">同意 ${res.byCat[i].agree} 題・中立 ${res.byCat[i].neutral} 題・不同意 ${res.byCat[i].disagree} 題</p>${P.map(([k,n,c])=>`<div class="row"><span>${n}</span><div class="track"><i style="width:${res.dims[i][k]}%;background:var(${c})"></i></div><b>${f(res.dims[i][k])}</b></div>`).join("")}</div>`).join("")}</div><div class="card"><h2>本次 25 題作答紀錄</h2><p class="mute">依五大維度整理；標註「比較題」者納入原始政黨權重，其餘為一般政策偏好。</p>${CATS.map((cat,c)=>`<div class="dim"><h3>${cat}</h3>${order.filter(i=>Q[i][1]===c&&ans[i]!==null).map(i=>`<div class="profile"><span><small class="mute">${weighted(i)?"比較題":"一般題"} · ${Q[i][0]}</small><br>${Q[i][2]}</span><b>${SC.find(a=>a[1]===ans[i])[0]}</b></div>`).join("")}</div>`).join("")}</div><div class="card"><h2>計分說明</h2><p>題庫 100 題，每個維度各 20 題。每次各抽 3 道原始比較題、2 道一般政策題，共 25 題。僅使用本次作答的 15 道比較題計算各黨契合度，再正規化為成分比例；未抽中題目不計入。10 道一般題只做描述性整理。原始權重未經獨立查證或實證校準，重測分數可能因抽題不同而改變。</p></div><div class="card"><h2>結果總結</h2><p>${text}</p></div>
-  <div class="card"><h2>保存與分享結果</h2><p class="mute">圖卡與分享內容只會在你的裝置上產生，請自行選擇是否分享。</p><div class="share-actions"><button type="button" class="btn primary" id="share">分享結果圖卡</button><a class="btn ghost" id="dl" download="tw-party-quiz.png" aria-disabled="true">下載 PNG</a><button type="button" class="btn ghost" id="share-site">分享測驗連結</button><button type="button" class="btn ghost" id="copy">複製結果文字</button><button type="button" class="btn ghost" id="again">重新測驗</button></div><details class="export-preview" id="preview"><summary>預覽圖卡／手動儲存圖片</summary><img id="export-img" alt="本次政策測驗結果圖卡" hidden><p class="mute">手機可長按圖卡，選擇儲存圖片或使用系統分享選單。若內建瀏覽器不支援，請改用 Safari 或 Chrome 開啟。</p></details><p class="mute share-status" id="msg" role="status" aria-live="polite"></p></div>`;
+ screen="result";locked=false;
+ const {match,comp,text,stats}=res;
+ function bars(values){return P.map(([k,n,c])=>'<div class="row"><span>'+n+'</span><div class="track'+(values[k]===null?' empty':'')+'"><i style="width:'+(values[k]??0)+'%;background:var('+c+')"></i></div><b>'+f(values[k])+'</b></div>').join("")}
+ app.innerHTML='<header class="reporthead"><div class="seal" aria-hidden="true">✦</div><div class="eyebrow">YOUR POLICY REPORT / 05.1</div><h1>你的政策<br><span class="highlight">分析報告</span></h1><p class="mute">2023–2024年歷史政策資料比較 · 非現行政黨立場或投票建議</p></header><div class="card"><h2>作答總覽</h2><p>同意 '+stats.agree+' 題｜中立 '+stats.neutral+' 題｜不同意 '+stats.disagree+' 題</p><p>未形成意見 '+stats.unknown+' 題｜未答 '+stats.skipped+' 題</p><p class="mute">題庫100題，本次25題；有公開來源 '+res.coreCount+' 題，三方共同有效比較 '+res.commonCount+' 題，其中立場有差異 '+res.differing+' 題。</p></div><div class="card"><h2>歷史政策契合度</h2>'+bars(match)+'<p class="mute">只比較三方均有來源且你明確回答的相同題目；無資料顯示 —。共識題可反映政策重疊，但不能區分政黨。</p></div><div class="card"><h2>相對比例（非認同機率）</h2>'+(res.enough?'<div class="bar3">'+P.map(([k,,c])=>'<i style="width:'+comp[k]+'%;background:var('+c+')"></i>').join("")+'</div><div class="legend">'+P.map(([k,n,c])=>'<span><i class="dot" style="background:var('+c+')"></i>'+n+' '+f(comp[k])+'</span>').join("")+'</div>':'<p>共同有效資料或立場差異不足，不顯示比例。</p>')+'</div><div class="card"><h2>五大維度契合度</h2><div class="cv"><canvas id="radar" role="img" aria-label="五大維度雷達圖"></canvas></div><p class="mute">缺少資料的維度不連線、不補值。</p>'+CATS.map((cat,c)=>'<div class="dim"><h3>'+cat+'</h3><p class="mute">共同有效比較 '+res.coverage[c]+' 題</p>'+bars(res.dims[c])+'</div>').join("")+'</div><div class="card"><h2>政策來源與作答紀錄</h2><p class="mute">來源日期為歷史政策快照，未核實不代表中立或反對。點開每題查看依據。</p>'+CATS.map((cat,c)=>'<div class="dim"><h3>'+cat+'</h3>'+order.filter(i=>Q[i][1]===c).map(i=>'<details><summary>'+Q[i][0]+' · '+Q[i][2]+' <b>（'+answerLabel(ans[i])+'）</b></summary>'+evidenceHTML(i)+'</details>').join("")+'</div>').join("")+'</div><div class="card"><h2>計分方法與限制</h2><p>每次五類各5題，優先抽取有資料的比較題，再抽一般政策題。僅採三方資料齊全且已明確作答的共同題，以等權距離計算契合度：每題100 × (1 − |作答值÷2 − 歷史立場|÷2)。立場支持為1、反對為−1、未核實為空值；使用者未答與不了解均排除。至少4題、2維度且含1道差異題才顯示相對比例。此為暫定資料門檻，未經心理計量校準，不能當作民調或現行政策的完整代表。</p><p>'+text+'</p></div><div class="card"><h2>保存與分享結果</h2><p class="mute">圖卡在裝置上產生，請自行決定是否分享。</p><div class="share-actions"><button type="button" class="btn primary" id="share">分享結果圖卡</button><a class="btn ghost" id="dl" download="tw-party-quiz.png" aria-disabled="true">下載 PNG</a><button type="button" class="btn ghost" id="share-site">分享測驗連結</button><button type="button" class="btn ghost" id="copy">複製結果文字</button><button type="button" class="btn ghost" id="again">重新測驗</button></div><details class="export-preview" id="preview"><summary>預覽圖卡／手動儲存圖片</summary><img id="export-img" alt="本次政策測驗結果圖卡" hidden><p class="mute">手機可長按圖卡儲存；若內建瀏覽器不支援，請改用 Safari 或 Chrome。</p></details><p class="mute share-status" id="msg" role="status" aria-live="polite"></p></div>';
   const ink=css("--mute"),line=css("--line");
-  try{if(typeof Chart!=="undefined")chart=new Chart($("#radar"),{type:"radar",
-    data:{labels:CATS,datasets:P.map(([k,n,c],j)=>({label:n,data:res.dims.map(d=>+d[k].toFixed(1)),borderColor:col(k),backgroundColor:col(k)+"22",pointBackgroundColor:col(k),borderWidth:2}))},
+  try{if(typeof Chart!=="undefined"&&res.coverage.some(n=>n>0))chart=new Chart($("#radar"),{type:"radar",
+    data:{labels:CATS,datasets:P.map(([k,n,c],j)=>({label:n,data:res.dims.map(d=>d[k]===null?null:+d[k].toFixed(1)),spanGaps:false,borderColor:col(k),backgroundColor:col(k)+"22",pointBackgroundColor:col(k),borderWidth:2}))},
     options:{animation:reduced()?false:{duration:650},maintainAspectRatio:false,scales:{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:"transparent",color:ink},grid:{color:line},angleLines:{color:line},pointLabels:{color:css("--ink"),font:{size:13}}}},plugins:{legend:{labels:{color:css("--ink")}}}}});}catch(e){chart=null;}
-  if(!chart){$(".cv").innerHTML="<p class=\"mute\">雷達圖載入失敗，仍可查看下方各維度數據。</p>";}
+  if(!chart){$(".cv").innerHTML="<p class=\"mute\">雷達圖資料不足或載入失敗，請查看下方數據。</p>";}
   $("#again").onclick=()=>{home();window.scrollTo(0,0)};
   $("#copy").onclick=copy;
   $("#share").onclick=shareCard;
@@ -500,8 +404,8 @@ function result(){
   prepareExport();
 }
 function summary(){
-  const {match,comp,text}=res;
-  return "【台灣政黨光譜成分測驗】\n本次：25／100 題（15 題比較、10 題一般）\n同意 "+res.stats.agree+"｜中立 "+res.stats.neutral+"｜不同意 "+res.stats.disagree+"\n成分比例："+P.map(([k,n])=>n+" "+f(comp[k])).join("｜")+"\n立場契合度："+P.map(([k,n])=>n+" "+f(match[k])).join("｜")+"\n五大維度：\n"+CATS.map((c,i)=>c+"："+P.map(([k,n])=>n+" "+f(res.dims[i][k])).join("｜")).join("\n")+"\n"+text;
+ const {match,comp,text,stats}=res;
+ return "【台灣政黨光譜成分測驗】\n2023–2024年歷史政策比較\n25／100題；共同有效比較 "+res.commonCount+" 題，差異題 "+res.differing+" 題\n同意 "+stats.agree+"｜中立 "+stats.neutral+"｜不同意 "+stats.disagree+"｜未形成意見 "+stats.unknown+"｜未答 "+stats.skipped+"\n契合度："+P.map(([k,n])=>n+" "+f(match[k])).join("｜")+"\n"+(res.enough?"相對比例："+P.map(([k,n])=>n+" "+f(comp[k])).join("｜"):"資料不足，無相對比例")+"\n"+text;
 }
 async function copy(){
  const t=summary(),msg=$("#msg");let ok=false;
@@ -519,31 +423,14 @@ function wrap(ctx,t,x,y,w,lh){
   ctx.fillText(line,x,y);return y+lh;
 }
 function renderCard(){
-  const {match,comp,text}=res,W=900,H=1200,c=document.createElement("canvas");c.width=W;c.height=H;
-  const x=c.getContext("2d"),bg=css("--card"),ink=css("--ink"),mute=css("--mute"),ln=css("--line");
-  const ff='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
-  x.fillStyle=bg;x.fillRect(0,0,W,H);
-  x.fillStyle=ink;x.font="700 44px "+ff;x.fillText("台灣政黨光譜成分測驗",60,100);x.fillStyle=mute;x.font="20px "+ff;x.fillText("25／100 題 · 15 題比較、10 題一般",60,120);
-  let px=60;
-  P.forEach(([k])=>{const w=comp[k]/100*780;x.fillStyle=col(k);x.fillRect(px,130,w,26);px+=w});
-  x.font="26px "+ff;
-  P.forEach(([k,n],i)=>{x.fillStyle=col(k);x.fillRect(60+i*260,190,16,16);x.fillStyle=ink;x.fillText(n.slice(0,3)+" "+f(comp[k]),84+i*260,206)});
-  x.fillStyle=mute;x.font="24px "+ff;x.fillText("立場契合度",60,270);
-  P.forEach(([k,n],i)=>{
-    const y=310+i*54;x.fillStyle=ink;x.font="24px "+ff;x.fillText(n,60,y+8);
-    x.fillStyle=ln;x.fillRect(280,y-10,460,16);x.fillStyle=col(k);x.fillRect(280,y-10,460*match[k]/100,16);
-    x.fillStyle=ink;x.fillText(f(match[k]),760,y+8);
-  });
-  // Draw the export radar independently of the live chart and its animation.
-  const cx=450,cy=680,rad=140,point=(i,v)=>[cx+rad*v*Math.sin(i*2*Math.PI/5),cy-rad*v*Math.cos(i*2*Math.PI/5)];
-  function poly(values){x.beginPath();values.forEach((v,i)=>{const [px,py]=point(i,v);if(i===0)x.moveTo(px,py);else x.lineTo(px,py)});x.closePath()}
-  x.strokeStyle=ln;x.lineWidth=2;for(const t of [.25,.5,.75,1]){poly(CATS.map(()=>t));x.stroke()}
-  CATS.forEach((cat,i)=>{const [px,py]=point(i,1);x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();const [lx,ly]=point(i,1.28);x.fillStyle=ink;x.font="20px "+ff;x.textAlign="center";x.textBaseline="middle";x.fillText(cat,lx,ly)});
-  P.forEach(([k])=>{poly(res.dims.map(d=>d[k]/100));x.fillStyle=col(k)+"22";x.fill();x.strokeStyle=col(k);x.lineWidth=3;x.stroke()});
-  x.textAlign="left";x.textBaseline="alphabetic";
-  x.fillStyle=ink;x.font="24px "+ff;
-  wrap(x,text,60,900,780,38);
-  return c;
+ const c=document.createElement("canvas");c.width=900;c.height=1200;const x=c.getContext("2d"),ink=css("--ink"),mute=css("--mute"),bg=css("--card"),line=css("--line"),ff='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+ x.fillStyle=bg;x.fillRect(0,0,900,1200);x.fillStyle=ink;x.font="700 44px "+ff;x.fillText("台灣政黨光譜成分測驗",60,95);x.font="24px "+ff;x.fillStyle=mute;x.fillText("2023–2024 歷史政策比較 · V5.1",60,145);x.fillText("共同有效題 "+res.commonCount+"｜差異題 "+res.differing,60,190);
+ x.fillStyle=ink;x.font="700 30px "+ff;x.fillText("歷史政策契合度",60,255);
+ P.forEach(([k,n],i)=>{const y=305+i*75;x.font="26px "+ff;x.fillStyle=ink;x.fillText(n,60,y);x.fillStyle=line;x.fillRect(265,y-20,450,22);if(res.match[k]!==null){x.fillStyle=col(k);x.fillRect(265,y-20,450*res.match[k]/100,22)}x.fillStyle=ink;x.fillText(f(res.match[k]),740,y)});
+ x.fillStyle=ink;x.font="700 30px "+ff;x.fillText("相對比例（非認同機率）",60,570);x.font="25px "+ff;
+ if(res.enough){let px=60;P.forEach(([k])=>{const w=res.comp[k]*7.8;x.fillStyle=col(k);x.fillRect(px,595,w,30);px+=w});P.forEach(([k,n],i)=>{x.fillStyle=ink;x.fillText(n.slice(0,3)+" "+f(res.comp[k]),60+i*260,672)})}else{x.fillStyle=mute;x.fillText("資料不足，不顯示相對比例",60,625)}
+ x.fillStyle=ink;x.font="700 30px "+ff;x.fillText("本次25題作答分布",60,755);x.font="25px "+ff;const st=res.stats;x.fillText("同意 "+st.agree+"  中立 "+st.neutral+"  不同意 "+st.disagree,60,805);x.fillText("未形成意見 "+st.unknown+"  未答 "+st.skipped,60,850);
+ x.font="24px "+ff;wrap(x,res.text,60,940,780,38);return c;
 }
 let exportState=null;
 const siteURL="https://jhuoqing.github.io/Taiwan_party/";
