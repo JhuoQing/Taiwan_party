@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>台灣政黨光譜成分測驗</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗳️</text></svg>">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mute:#667085;--line:#e3e6ec;--g:#1b9e5a;--b:#2b6cd4;--w:#0fb5b0;--sel:#1c2230;--selink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b202a;--ink:#eef0f4;--mute:#98a1b3;--line:#2c3342;--g:#3fc983;--b:#5b97f0;--w:#2fd0cb;--sel:#eef0f4;--selink:#12151c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1b202a;--ink:#eef0f4;--mute:#98a1b3;--line:#2c3342;--g:#3fc983;--b:#5b97f0;--w:#2fd0cb;--sel:#eef0f4;--selink:#12151c;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:30px;line-height:1.3;margin:0 0 12px;letter-spacing:.02em}
+h2{font-size:18px;margin:0 0 12px}
+p{margin:0 0 14px}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.bar3{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:0 0 6px}
+.hero{display:flex;gap:0;height:8px;border-radius:4px;overflow:hidden;margin-bottom:26px}
+.hero i{flex:1}
+.btn{font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:10px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 22px}
+.prog i{display:block;height:100%;background:var(--ink);transition:width .25s}
+.top{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.q{font-size:20px;line-height:1.65;margin:0 0 20px;min-height:96px}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin-bottom:10px;cursor:pointer;display:flex;justify-content:space-between}
+.opt span{color:var(--mute);font-variant-numeric:tabular-nums}
+.opt:hover{border-color:var(--ink)}
+.opt.on{background:var(--sel);color:var(--selink);border-color:var(--sel)}.opt.on span{color:inherit}
+.row{display:grid;grid-template-columns:96px 1fr 52px;gap:10px;align-items:center;margin:10px 0;font-size:15px}
+.track{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.track i{display:block;height:100%}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.cv{position:relative;height:340px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const CATS=["兩岸與國防","能源與經濟","憲政與國會","社會與民生","政黨與治理"];
+const P=[["green","民進黨（綠）","--g"],["blue","國民黨（藍）","--b"],["white","民眾黨（白）","--w"]];
+const SC=[["非常不同意",-2],["不同意",-1],["中立",0],["同意",1],["非常同意",2]];
+const Q=[
+["Q01",0,"台灣應堅持「中華民國與中華人民共和國互不隸屬」的立場，不接受任何政治前提進行兩岸對話。",2,-1,0],
+["Q02",0,"重啟「九二共識」作為兩岸官方溝通的政治基礎，是降低台海軍事衝突風險的務實做法。",-2,2,-1],
+["Q03",0,"面對兩岸關係，應以「兩岸一家親」或務實交流取代意識形態對抗，避免被統獨框架綁架。",-2,1,2],
+["Q04",0,"台灣應持續大幅提高國防預算與對美軍購以強化嚇阻力，而非寄望於兩岸簽署和平協議。",2,-1,0],
+["Q05",1,"台灣應堅守「非核家園」目標，全力發展再生能源（光電、風電），不應讓現有核電廠延役或重啟核四。",2,-2,-2],
+["Q06",1,"為了確保高科技產業供電穩定與電價平穩，台灣應讓現有核電廠延役，並評估重啟核四。",-2,2,1],
+["Q07",1,"台灣應採取「以核養綠」的過渡策略，將核能作為穩定基載電力，同時逐步提升再生能源比例。",-1,1,2],
+["Q08",1,"政府應嚴格遵守財政紀律，大幅限制「特別預算」常態化編列，避免債留子孫。",-2,0,2],
+["Q09",2,"立法院應擁有更強大的「調查權」與「聽證權」（含藐視國會相關罰則），才能有效制衡行政權。",-2,2,2],
+["Q10",2,"國會修法若涉及憲政分權爭議，應完全尊重憲法法庭（大法官）的違憲審查判決，不應質疑其正當性。",2,-2,-1],
+["Q11",2,"總統應常態性赴立法院進行「國情報告」，並接受立法委員的即時詢答。",-2,2,2],
+["Q12",2,"台灣應推動憲政改革，廢除監察院與考試院，將體制轉型為「三權分立」。",1,-2,2],
+["Q13",3,"解決高房價問題，應優先透過大幅調高「囤房稅」與廣建社會住宅，而非僅靠購屋貸款補貼（如新青安）。",-1,1,2],
+["Q14",3,"面對已判死刑定讞的重大罪犯，政府應依法執行，不應透過提高釋憲門檻形成「實質廢死」。",-1,2,1],
+["Q15",3,"政府應將中國大陸配偶取得台灣身分證的年限從 6 年縮短為 4 年，以比照其他外籍配偶的平權標準。",-2,2,1],
+["Q16",3,"政府應持續推動轉型正義（如中正紀念堂轉型或移除威權時期象徵），以深化台灣的民主價值。",2,-2,0],
+["Q17",4,"打破「藍綠兩黨輪流執政」的政治結構，建立強大的第三勢力，比單純的政黨輪替更重要。",-2,-2,2],
+["Q18",4,"為了防範境外勢力滲透，政府應對與中國大陸有密切往來的政黨、媒體與意見領袖，建立更嚴格的國安審查機制。",2,-2,-1],
+["Q19",4,"台灣應推動「不在籍投票」或「移轉投票」，以保障外地工作與就學民眾的憲法投票權。",-1,2,2],
+["Q20",4,"台灣的司法體系與媒體環境目前缺乏足夠的獨立性與公信力，需要進行徹底的結構性改革。",-2,1,2]
+];
+const VERDICT={
+green:"您的作答與民進黨（綠）的政策立場重疊度最高，較重視主權對等、國防嚇阻、非核與轉型正義等議題。",
+blue:"您的作答與國民黨（藍）的政策立場重疊度最高，較重視兩岸對話、供電穩定（含核能）、國會監督與民生務實等議題。",
+white:"您的作答與民眾黨（白）的政策立場重疊度最高，較重視跳脫藍綠對立、財政紀律、制度改革與務實治理等議題。"};
+const $=s=>document.querySelector(s),app=$("#app");
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let ans=Array(Q.length).fill(null),idx=0,chart=null,res=null;
+
+function calc(list){
+  const out={};
+  P.forEach(([k],j)=>{
+    let s=0,m=0;
+    list.forEach(i=>{s+=ans[i]*Q[i][3+j];m+=2*Math.abs(Q[i][3+j]);});
+    out[k]=m?(s+m)/(2*m)*100:50;
+  });
+  return out;
+}
+function compute(){
+  const all=Q.map((_,i)=>i),match=calc(all),sum=match.green+match.blue+match.white;
+  const comp={};P.forEach(([k])=>comp[k]=match[k]/sum*100);
+  const dims=CATS.map((_,c)=>calc(all.filter(i=>Q[i][1]===c)));
+  const rank=P.map(p=>p[0]).sort((a,b)=>comp[b]-comp[a]);
+  let text=VERDICT[rank[0]];
+  if(comp[rank[0]]-comp[rank[1]]<5)text+="同時，您與"+name(rank[1])+"的成分相當接近，立場呈現跨黨派的混合特徵。";
+  text+="本測驗僅依題目權重估算，不代表任何政黨的完整立場，結果僅供參考。";
+  res={match,comp,dims,rank,text};
+}
+const name=k=>P.find(p=>p[0]===k)[1];
+const col=k=>css(P.find(p=>p[0]===k)[2]);
+const f=n=>n.toFixed(1)+"%";
+
+function home(){
+  if(chart){chart.destroy();chart=null}
+  app.innerHTML=`<div class="hero"><i style="background:var(--g)"></i><i style="background:var(--b)"></i><i style="background:var(--w)"></i></div>
+  <h1>台灣政黨光譜成分測驗</h1>
+  <p>共 20 題，約需 3 分鐘。依你對兩岸、能源、憲政、民生與治理議題的看法，估算與民進黨、國民黨、民眾黨的立場契合度與成分比例。</p>
+  <p class="mute">作答不會上傳或儲存，所有計算都在你的瀏覽器內完成。</p>
+  <div class="btns"><button class="btn" id="go">開始測驗</button></div>`;
+  $("#go").onclick=()=>{ans=Array(Q.length).fill(null);idx=0;quiz()};
+}
+function quiz(){
+  const q=Q[idx];
+  app.innerHTML=`<div class="top"><span>${CATS[q[1]]}</span><span>${idx+1} / ${Q.length}</span></div>
+  <div class="prog"><i style="width:${(idx+1)/Q.length*100}%"></i></div>
+  <p class="q">${q[2]}</p>
+  <div id="opts">${SC.map(([t,v])=>`<button class="opt${ans[idx]===v?" on":""}" data-v="${v}">${t}<span>${v>0?"+"+v:v}</span></button>`).join("")}</div>
+  <div class="btns"><button class="btn ghost" id="prev" ${idx?"":"disabled style='opacity:.4;cursor:default'"}>上一題</button></div>`;
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    ans[idx]=+b.dataset.v;
+    document.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b));
+    setTimeout(()=>{if(idx<Q.length-1){idx++;quiz()}else{compute();result()}},180);
+  });
+  $("#prev").onclick=()=>{if(idx){idx--;quiz()}};
+}
+function result(){
+  const {match,comp,rank,text}=res;
+  app.innerHTML=`<h1>你的測驗結果</h1>
+  <div class="card"><h2>藍綠白成分比例</h2>
+    <div class="bar3">${P.map(([k,,c])=>`<i style="width:${comp[k]}%;background:var(${c})"></i>`).join("")}</div>
+    <div class="legend">${P.map(([k,n,c])=>`<span><i class="dot" style="background:var(${c})"></i>${n} ${f(comp[k])}</span>`).join("")}</div></div>
+  <div class="card"><h2>立場契合度</h2>${P.map(([k,n,c])=>`<div class="row"><span>${n}</span><div class="track"><i style="width:${match[k]}%;background:var(${c})"></i></div><b>${f(match[k])}</b></div>`).join("")}</div>
+  <div class="card"><h2>五大維度契合度</h2><div class="cv"><canvas id="radar" role="img" aria-label="五大維度雷達圖"></canvas></div></div>
+  <div class="card"><h2>結果總結</h2><p>${text}</p></div>
+  <div class="btns"><button class="btn" id="copy">複製結果文字</button><button class="btn" id="dl">下載結果圖卡</button><button class="btn ghost" id="again">重新測驗</button></div>
+  <p class="mute" id="msg" style="margin-top:12px"></p>`;
+  const ink=css("--mute"),line=css("--line");
+  chart=new Chart($("#radar"),{type:"radar",
+    data:{labels:CATS,datasets:P.map(([k,n,c],j)=>({label:n,data:res.dims.map(d=>+d[k].toFixed(1)),borderColor:col(k),backgroundColor:col(k)+"22",pointBackgroundColor:col(k),borderWidth:2}))},
+    options:{maintainAspectRatio:false,scales:{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:"transparent",color:ink},grid:{color:line},angleLines:{color:line},pointLabels:{color:css("--ink"),font:{size:13}}}},plugins:{legend:{labels:{color:css("--ink")}}}}});
+  $("#again").onclick=home;
+  $("#copy").onclick=copy;
+  $("#dl").onclick=card;
+}
+function summary(){
+  const {match,comp,text}=res;
+  return "【台灣政黨光譜成分測驗】\n成分比例："+P.map(([k,n])=>n+" "+f(comp[k])).join("｜")+"\n立場契合度："+P.map(([k,n])=>n+" "+f(match[k])).join("｜")+"\n"+text;
+}
+async function copy(){
+  const t=summary();
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove();
+  }
+  $("#msg").textContent="已複製結果文字。";
+}
+function wrap(ctx,t,x,y,w,lh){
+  let line="";
+  for(const ch of t){
+    if(ctx.measureText(line+ch).width>w){ctx.fillText(line,x,y);line=ch;y+=lh}else line+=ch;
+  }
+  ctx.fillText(line,x,y);return y+lh;
+}
+function card(){
+  const {match,comp,text}=res,W=900,H=1200,c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d"),bg=css("--card"),ink=css("--ink"),mute=css("--mute"),ln=css("--line");
+  const ff='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  x.fillStyle=ink;x.font="700 44px "+ff;x.fillText("台灣政黨光譜成分測驗",60,100);
+  let px=60;
+  P.forEach(([k])=>{const w=comp[k]/100*780;x.fillStyle=col(k);x.fillRect(px,130,w,26);px+=w});
+  x.font="26px "+ff;
+  P.forEach(([k,n],i)=>{x.fillStyle=col(k);x.fillRect(60+i*260,190,16,16);x.fillStyle=ink;x.fillText(n.slice(0,3)+" "+f(comp[k]),84+i*260,206)});
+  x.fillStyle=mute;x.font="24px "+ff;x.fillText("立場契合度",60,270);
+  P.forEach(([k,n],i)=>{
+    const y=310+i*54;x.fillStyle=ink;x.font="24px "+ff;x.fillText(n,60,y+8);
+    x.fillStyle=ln;x.fillRect(280,y-10,460,16);x.fillStyle=col(k);x.fillRect(280,y-10,460*match[k]/100,16);
+    x.fillStyle=ink;x.fillText(f(match[k]),760,y+8);
+  });
+  const rc=chart.canvas;x.drawImage(rc,150,480,600,600*rc.height/rc.width);
+  x.fillStyle=ink;x.font="24px "+ff;
+  wrap(x,text,60,900,780,38);
+  const a=document.createElement("a");a.download="tw-party-quiz.png";a.href=c.toDataURL("image/png");a.click();
+  $("#msg").textContent="已產生結果圖卡。";
+}
+home();
+</script>
+</body>
+</html>
